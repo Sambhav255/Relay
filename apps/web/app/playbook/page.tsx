@@ -1,5 +1,5 @@
 import { ArrowRight, Lightbulb, Mic } from "lucide-react";
-import Link from "next/link";
+import { EditorialFooter } from "../../components/layout/EditorialFooter";
 import { RowActionButton } from "../../components/playbook/RowActionButton";
 import { ArchetypeBadge, ScoreBadge, SourceChip, StateDot } from "../../components/ui";
 import { getTopAccounts } from "../../lib/playbookData";
@@ -290,31 +290,14 @@ export default async function PlaybookPage() {
         </section>
       </div>
 
-      <footer
-        style={{
-          marginTop: 48,
-          padding: "20px 0 32px",
-          borderTop: "1px solid var(--border)",
-          display: "flex",
-          alignItems: "center",
-          gap: 20,
-          fontSize: 11,
-          color: "var(--text-muted)",
-          flexWrap: "wrap",
-        }}
-      >
-        <div className="mono">relay / launch-playbook / nyiso · generated 2026-04-22</div>
-        <div style={{ flex: 1 }} />
-        <Link href="#" style={{ color: "var(--text-sec)", textDecoration: "none" }}>
-          Design system
-        </Link>
-        <Link href="/pulse" style={{ color: "var(--text-sec)", textDecoration: "none" }}>
-          Market Pulse
-        </Link>
-        <Link href="/radar" style={{ color: "var(--text-sec)", textDecoration: "none" }}>
-          Account Radar
-        </Link>
-      </footer>
+      <EditorialFooter
+        page="launch-playbook"
+        crossLinks={[
+          { label: "Design system", href: "#" },
+          { label: "Market Pulse", href: "/pulse" },
+          { label: "Account Radar", href: "/radar" },
+        ]}
+      />
     </main>
   );
 }
