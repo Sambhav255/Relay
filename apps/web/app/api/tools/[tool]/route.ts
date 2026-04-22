@@ -48,6 +48,15 @@ export async function POST(
     });
   }
 
+  const bodySnippet = (() => {
+    try {
+      const serialized = JSON.stringify(body);
+      return serialized.length > 200 ? `${serialized.slice(0, 200)}...` : serialized;
+    } catch {
+      return "[unserializable]";
+    }
+  })();
+
   try {
     const result = await dispatchTool(tool, body);
     return new Response(JSON.stringify(result), {
@@ -75,7 +84,10 @@ export async function POST(
     }
 
     const message = error instanceof Error ? error.message : "Unknown internal error";
-    console.error(`[api/tools] internal error for ${tool}`, error);
+    const stack = error instanceof Error ? (error.stack ?? "(no stack)") : "(non-Error thrown)";
+    console.error(
+      `[api/tools] internal error tool=${tool} input=${bodySnippet} message=${message} stack=${stack}`,
+    );
     return new Response(JSON.stringify({ error: "internal", message }), {
       status: 500,
       headers: { "Content-Type": "application/json" },

@@ -1,6 +1,3 @@
-"use client";
-
-import { Mail } from "lucide-react";
 import Link from "next/link";
 
 export interface RowActionButtonProps {
@@ -30,7 +27,6 @@ export function RowActionButton({ accountId }: RowActionButtonProps) {
         whiteSpace: "nowrap",
       }}
     >
-      <Mail size={12} strokeWidth={1.5} />
       Draft outreach
     </Link>
   );

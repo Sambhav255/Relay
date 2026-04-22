@@ -52,7 +52,14 @@ async function getSeedPack(): Promise<RawSeedPack> {
   const currentDir = path.dirname(fileURLToPath(import.meta.url));
   const filePath = path.resolve(currentDir, "../../../data/seed/content-pack.json");
   const raw = await readFile(filePath, "utf8");
-  const parsedJson = JSON.parse(raw) as unknown;
+  let parsedJson: unknown;
+  try {
+    parsedJson = JSON.parse(raw) as unknown;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error(`[relay:data] Failed to parse JSON seed file ${filePath}: ${message}`);
+    throw new Error(`[relay:data] Failed to parse JSON seed file ${filePath}`);
+  }
   cachedPack = parseWithPath(RawSeedPackSchema, parsedJson, "content-pack.json");
   return cachedPack;
 }

@@ -4,8 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "next dev",
+    "predev": "node -e \"require('node:fs').rmSync('.next',{recursive:true,force:true})\" && corepack pnpm --filter @relay/types build && corepack pnpm --filter @relay/data build && corepack pnpm --filter @relay/core build",
+    "dev": "next dev -p 3000",
     "build": "next build",
+    "start": "next start -p 3000",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {

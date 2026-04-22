@@ -3,6 +3,7 @@
 import { Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useMemo } from "react";
 import { RefreshButton } from "./RefreshButton";
 
 export type TopNavPage = "pulse" | "radar" | "playbook" | null;
@@ -29,6 +30,14 @@ export function TopNav({ activePage }: TopNavProps) {
   const inferred =
     pathname === "/pulse" ? "pulse" : pathname === "/radar" ? "radar" : pathname === "/playbook" ? "playbook" : null;
   const current = activePage ?? inferred;
+  const navItems = useMemo(
+    () => [
+      { id: "pulse" as const, label: "Market Pulse", href: "/pulse" },
+      { id: "radar" as const, label: "Account Radar", href: "/radar" },
+      { id: "playbook" as const, label: "Launch Playbook", href: "/playbook" },
+    ],
+    [],
+  );
 
   return (
     <nav
@@ -70,11 +79,7 @@ export function TopNav({ activePage }: TopNavProps) {
         </div>
 
         <div style={{ display: "flex", gap: 2, marginLeft: 8 }}>
-          {[
-            { id: "pulse" as const, label: "Market Pulse", href: "/pulse" },
-            { id: "radar" as const, label: "Account Radar", href: "/radar" },
-            { id: "playbook" as const, label: "Launch Playbook", href: "/playbook" },
-          ].map((item) => {
+          {navItems.map((item) => {
             const on = current === item.id;
             return (
               <Link
