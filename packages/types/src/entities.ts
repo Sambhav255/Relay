@@ -151,7 +151,7 @@ export type CuratedAccountAsset = z.infer<typeof CuratedAccountAssetSchema>;
 export const CuratedAccountSchema = z.object({
   id: z.string(),
   name: z.string(),
-  archetype: z.enum(["developer", "financier", "optimizer", "owner"]),
+  archetype: z.enum(["developer", "financier", "optimizer", "owner", "offtaker"]),
   description: z.string(),
   website: z.string().url().optional(),
   linkedinUrl: z.string().url().optional(),

@@ -2,6 +2,7 @@ import "./globals.css";
 import type { Metadata } from "next";
 import { DM_Sans, JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
+import { TopNav } from "../components/layout/TopNav";
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
@@ -22,7 +23,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body className={`${dmSans.className} ${jetBrainsMono.variable}`}>{children}</body>
+      <body className={`${dmSans.className} ${jetBrainsMono.variable}`}>
+        <TopNav activePage={null} />
+        {children}
+      </body>
     </html>
   );
 }
