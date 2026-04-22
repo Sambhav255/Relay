@@ -9,6 +9,10 @@ function toAccountId(name: string): string {
   return `acc-${name.toLowerCase().trim().replace(/\s+/g, "-")}`;
 }
 
+function normalizeSlug(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
 /**
  * Returns a deterministic seeded account-fit score when available.
  */
@@ -21,8 +25,18 @@ export async function scoreAccountFit(input: ScoreAccountFitInput): Promise<Scor
 
   const { accountName } = parsedInput.data;
   const scores = await loadSeedScores();
-  const accountId = toAccountId(accountName);
-  const fitScore = scores[accountId] ?? null;
+  const canonicalId = toAccountId(accountName);
+  let fitScore = scores[canonicalId] ?? null;
+  if (!fitScore) {
+    const target = normalizeSlug(accountName);
+    const fuzzyKey = Object.keys(scores).find((key) => {
+      const keyNorm = normalizeSlug(key.replace(/^acc-/, ""));
+      return target.includes(keyNorm) || keyNorm.includes(target);
+    });
+    if (fuzzyKey) {
+      fitScore = scores[fuzzyKey] ?? null;
+    }
+  }
 
   return {
     data: fitScore,
