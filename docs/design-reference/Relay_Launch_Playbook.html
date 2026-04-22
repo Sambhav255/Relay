@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Relay — Launch Playbook</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --bg:         #FFFFFF;
+    --bg-soft:    #FAFBFC;
+    --text:       #0A0A0F;
+    --text-sec:   #5F6472;
+    --text-muted: #8A90A0;
+    --border:     #E8EAF0;
+    --border-med: #D0D4DC;
+    --green:      #1FAB62;
+    --green-dark: #168449;
+    --green-soft: #E8F8EF;
+    --red:        #D94E4E;
+    --amber:      #E8A23B;
+    --amber-soft: #FDF4E6;
+    --amber-dark: #8A5A14;
+
+    --radius-card: 6px;
+    --radius-pill: 4px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-feature-settings: 'tnum' 1, 'calt' 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .overline {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+  @keyframes pulse-dot {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(31, 171, 98, 0.5); }
+    50%      { box-shadow: 0 0 0 6px rgba(31, 171, 98, 0); }
+  }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .source-chip:hover { border-color: var(--green) !important; }
+  .account-row:hover { background: var(--bg-soft); }
+  .angle-card:hover { border-color: var(--green) !important; }
+  .draft-btn:hover { background: var(--text) !important; color: #fff !important; border-color: var(--text) !important; }
+  ::selection { background: var(--green-soft); color: var(--green-dark); }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+/* ---------- Icons ---------- */
+const Icon = ({ size = 14, stroke = 'currentColor', strokeWidth = 1.5, fill = 'none', style, children }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke={stroke} strokeWidth={strokeWidth}
+       strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, display: 'block', ...style }}>
+    {children}
+  </svg>
+);
+const IconExternalLink = (p) => (<Icon {...p}><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></Icon>);
+const IconRefresh = (p) => (<Icon {...p}><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16" /><path d="M3 21v-5h5" /></Icon>);
+const IconSearch = (p) => (<Icon {...p}><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></Icon>);
+const IconMail = (p) => (<Icon {...p}><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-10 6L2 7" /></Icon>);
+const IconMic = (p) => (<Icon {...p}><rect x="9" y="2" width="6" height="12" rx="3" /><path d="M5 10a7 7 0 0 0 14 0" /><line x1="12" y1="17" x2="12" y2="22" /><line x1="8" y1="22" x2="16" y2="22" /></Icon>);
+const IconLightbulb = (p) => (<Icon {...p}><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5a6 6 0 0 0-12 0c0 1.3.5 2.6 1.5 3.5.8.8 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" /></Icon>);
+const IconArrowRight = (p) => (<Icon {...p}><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></Icon>);
+
+const RelayMark = ({ size = 20 }) => (
+  <svg width={size} height={size} viewBox="0 0 20 20" fill="none" style={{ flexShrink: 0, display: 'block' }}>
+    <rect width="20" height="20" rx="3" fill="#1FAB62" />
+    <rect x="11" y="4" width="5" height="2" fill="#FFFFFF" />
+    <rect x="11" y="4" width="2" height="5" fill="#FFFFFF" />
+  </svg>
+);
+
+/* ---------- Primitives ---------- */
+const Overline = ({ children, style }) => (
+  <div className="overline" style={style}>{children}</div>
+);
+
+const OverlineWithIcon = ({ icon: I, children }) => (
+  <div className="overline" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+    <I size={12} stroke="var(--text-muted)" />
+    {children}
+  </div>
+);
+
+const ARCHETYPE_CFG = {
+  developer: { bg: 'var(--green-soft)', fg: 'var(--green-dark)', border: '#BFE9CF' },
+  owner:     { bg: '#EEEBF6',           fg: '#4A3D7A',           border: '#D6CEE8' },
+  financier: { bg: 'var(--amber-soft)', fg: 'var(--amber-dark)', border: '#F1D9A6' },
+  optimizer: { bg: '#EEF0F4',           fg: 'var(--text-sec)',   border: 'var(--border-med)' },
+};
+
+const ArchetypeBadge = ({ kind }) => {
+  const c = ARCHETYPE_CFG[kind];
+  return (
+    <span style={{
+      display: 'inline-flex',
+      padding: '2px 7px',
+      borderRadius: 'var(--radius-pill)',
+      background: c.bg, color: c.fg,
+      fontSize: 10, fontWeight: 700,
+      letterSpacing: '0.08em',
+      textTransform: 'uppercase',
+      border: `1px solid ${c.border}`,
+      whiteSpace: 'nowrap',
+    }}>{kind}</span>
+  );
+};
+
+const ScoreBadge = ({ value }) => {
+  let bg, fg, border;
+  if (value >= 75)      { bg = 'var(--green-soft)'; fg = 'var(--green-dark)'; border = '#BFE9CF'; }
+  else if (value >= 60) { bg = 'var(--amber-soft)'; fg = 'var(--amber-dark)'; border = '#F1D9A6'; }
+  else                  { bg = '#EEF0F4';           fg = 'var(--text-sec)';   border = 'var(--border-med)'; }
+  return (
+    <span style={{
+      display: 'inline-flex', alignItems: 'baseline', gap: 2,
+      padding: '3px 9px',
+      borderRadius: 'var(--radius-pill)',
+      background: bg, color: fg, border: `1px solid ${border}`,
+      fontFamily: 'JetBrains Mono, ui-monospace, monospace',
+      fontVariantNumeric: 'tabular-nums',
+      fontSize: 12.5, fontWeight: 600, letterSpacing: '-0.01em',
+    }}>
+      {value}
+      <span style={{ fontSize: 10, fontWeight: 500, opacity: 0.65 }}>/100</span>
+    </span>
+  );
+};
+
+const SourceChip = ({ domain, label }) => (
+  <a href="#" target="_blank" rel="noreferrer" className="source-chip" style={{
+    display: 'inline-flex', alignItems: 'center', gap: 6,
+    padding: '4px 9px 4px 10px',
+    border: '1px solid var(--border-med)',
+    borderRadius: 'var(--radius-pill)',
+    background: 'var(--bg)',
+    fontSize: 12, fontWeight: 500,
+    color: 'var(--text)', textDecoration: 'none',
+    lineHeight: 1.5,
+    fontFamily: 'JetBrains Mono, ui-monospace, monospace',
+    whiteSpace: 'nowrap',
+    transition: 'border-color .15s',
+  }}>
+    <span style={{ width: 5, height: 5, borderRadius: '50%', background: 'var(--green)' }} />
+    {label || domain}
+    <IconExternalLink size={11} stroke="var(--text-muted)" />
+  </a>
+);
+
+const StateDot = ({ state = 'cached' }) => {
+  const cfg = {
+    live:   { color: 'var(--green)',      label: 'Live',   pulse: true  },
+    cached: { color: 'var(--amber)',      label: 'Cached', pulse: false },
+    seed:   { color: 'var(--text-muted)', label: 'Seed',   pulse: false },
+  }[state];
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+      <span style={{
+        width: 8, height: 8, borderRadius: '50%',
+        background: cfg.color,
+        animation: cfg.pulse ? 'pulse-dot 1.8s infinite' : 'none',
+      }} />
+      <span className="overline" style={{ color: 'var(--text-sec)' }}>{cfg.label}</span>
+    </span>
+  );
+};
+
+/* ---------- Top Nav ---------- */
+function TopNav({ lastRefreshText, dataState, onRefresh, refreshing }) {
+  const tabs = [
+    { t: 'Market Pulse',    href: 'Relay Market Pulse.html' },
+    { t: 'Account Radar',   href: 'Relay Account Radar.html' },
+    { t: 'Launch Playbook', href: null },
+  ];
+  const active = 'Launch Playbook';
+
+  return (
+    <nav style={{
+      position: 'sticky', top: 0, zIndex: 50,
+      background: 'rgba(255,255,255,0.92)',
+      backdropFilter: 'saturate(140%) blur(8px)',
+      borderBottom: '1px solid var(--border)',
+    }}>
+      <div style={{
+        maxWidth: 1280, margin: '0 auto',
+        padding: '14px 32px',
+        display: 'flex', alignItems: 'center', gap: 32,
+      }}>
+        <a href="Relay Design System.html" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: 'inherit' }}>
+          <RelayMark size={20} />
+          <span style={{ fontWeight: 600, fontSize: 15, letterSpacing: '-0.01em' }}>Relay</span>
+          <span className="mono" style={{
+            fontSize: 10, color: 'var(--text-muted)', padding: '2px 6px',
+            border: '1px solid var(--border)', borderRadius: 3, marginLeft: 4,
+          }}>v0.4.1</span>
+        </a>
+
+        <div style={{ display: 'flex', gap: 2, marginLeft: 8 }}>
+          {tabs.map(({ t, href }) => {
+            const on = active === t;
+            const Wrap = href ? 'a' : 'button';
+            return (
+              <Wrap key={t} href={href || undefined} style={{
+                background: 'transparent', border: 'none',
+                padding: '8px 14px',
+                fontFamily: 'inherit', fontSize: 13.5,
+                fontWeight: on ? 600 : 500,
+                color: on ? 'var(--text)' : 'var(--text-sec)',
+                cursor: 'pointer', position: 'relative',
+                letterSpacing: '-0.005em',
+                textDecoration: 'none',
+              }}>
+                {t}
+                {on && <span style={{
+                  position: 'absolute', left: 14, right: 14, bottom: -15, height: 2,
+                  background: 'var(--green)',
+                }} />}
+              </Wrap>
+            );
+          })}
+        </div>
+
+        <div style={{ flex: 1 }} />
+
+        <div style={{
+          display: 'flex', alignItems: 'center', gap: 8,
+          padding: '6px 10px',
+          border: '1px solid var(--border)',
+          borderRadius: 'var(--radius-card)',
+          color: 'var(--text-muted)',
+          minWidth: 220,
+          background: 'var(--bg-soft)',
+        }}>
+          <IconSearch size={13} />
+          <span style={{ fontSize: 12.5 }}>Search accounts, assets…</span>
+          <span className="mono" style={{ marginLeft: 'auto', fontSize: 10, border: '1px solid var(--border)', padding: '1px 5px', borderRadius: 3, color: 'var(--text-muted)', background: 'var(--bg)' }}>⌘K</span>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span style={{
+            width: 7, height: 7, borderRadius: '50%',
+            background: dataState === 'live' ? 'var(--green)' : 'var(--amber)',
+            animation: dataState === 'live' ? 'pulse-dot 2s infinite' : 'none',
+          }} />
+          <span className="mono" style={{ fontSize: 12, color: 'var(--text-sec)' }}>
+            Last refreshed: {lastRefreshText}
+          </span>
+        </div>
+
+        <button onClick={onRefresh} disabled={refreshing} style={{
+          display: 'flex', alignItems: 'center', gap: 6,
+          background: 'var(--text)', color: '#fff',
+          border: '1px solid var(--text)',
+          borderRadius: 'var(--radius-card)',
+          padding: '7px 12px',
+          fontFamily: 'inherit', fontSize: 13, fontWeight: 500,
+          cursor: refreshing ? 'default' : 'pointer',
+        }}>
+          <span style={{ display: 'inline-flex', animation: refreshing ? 'spin 0.9s linear infinite' : 'none' }}>
+            <IconRefresh size={13} />
+          </span>
+          Refresh
+        </button>
+      </div>
+    </nav>
+  );
+}
+
+/* ---------- Data ---------- */
+const ACCOUNTS = [
+  { rank: '01', name: 'Key Capture Energy',        archetype: 'developer', score: 85, rat: 'Pure-play BESS developer with an active NYISO queue position advancing toward Class Year 2025 completion.' },
+  { rank: '02', name: 'Plus Power',                archetype: 'developer', score: 81, rat: 'Top-tier standalone BESS developer. Recent queue filing in Hudson Valley corridor.' },
+  { rank: '03', name: 'NineDot Energy',            archetype: 'developer', score: 78, rat: 'Most NY-native developer on the list — entire pipeline is in NYISO.' },
+  { rank: '04', name: 'Eolian',                    archetype: 'developer', score: 76, rat: 'GIP backing plus storage-only focus makes them a textbook ICP.' },
+  { rank: '05', name: 'Jupiter Power',             archetype: 'developer', score: 74, rat: 'Recently closed $150M debt facility focused on Northeast BESS including NYISO.' },
+  { rank: '06', name: 'NextEra Energy Resources',  archetype: 'developer', score: 72, rat: 'Massive portfolio but NYISO focus growing, not established.' },
+  { rank: '07', name: 'Convergent Energy + Power', archetype: 'owner',     score: 69, rat: 'Operational asset in Upstate NY plus active pipeline.' },
+  { rank: '08', name: 'Clearway Energy',           archetype: 'developer', score: 67, rat: 'Public company, diversified asset base, planned NYC Zone J project.' },
+  { rank: '09', name: 'LS Power',                  archetype: 'owner',     score: 64, rat: 'Recent COD in Upstate NY, 120+ MW operational NYISO fleet.' },
+  { rank: '10', name: 'Savion',                    archetype: 'developer', score: 62, rat: 'Shell-backed; 175 MW Upstate NY queue filing.' },
+];
+
+const ANGLES = [
+  {
+    id: 'A',
+    title: 'The numbers that make NYISO interesting',
+    body:  'TB4 spreads in NYISO start at $50k/MW-year and hold above $50k through 2049. That\'s 24 years of stable arbitrage. The real question isn\'t whether the market opportunity exists — it\'s whether stacked revenues (arbitrage + capacity + ISC) pencil after losses, degradation, and imperfect dispatch. Our Q1 2026 forecast walks through all three layers by zone and duration.',
+    cta:   'Read the Q1 2026 outlook',
+    chip:  'NYISO Market Outlook Report — Q1 2026',
+  },
+  {
+    id: 'B',
+    title: 'What most people miss about NYISO',
+    body:  'In March 2026, upstate reference prices rose 29–43% YoY. But REAPs held flat. The surge was in real-time — Capital zone RT TB4 hit $267/MW-day, up 34%. Batteries optimising against day-ahead reference prices systematically underearned. If you\'re an ISC participant, your strategy has to account for this gap.',
+    cta:   'See the March benchmark',
+    chip:  'NYISO in March 2026: RCP drove reference price convergence',
+  },
+  {
+    id: 'C',
+    title: 'For the operators — how NYISO differs from ERCOT',
+    body:  'ERCOT buildout crossed 15 GW in Q1 2026. NYISO sits at roughly a tenth of that. But NYISO has something ERCOT doesn\'t: a state-backed contracted revenue mechanism (ISC) that underwrites bankability. Different markets, different playbooks. We cover both; the mental models don\'t transfer cleanly.',
+    cta:   'Q1 ERCOT outlook',
+    chip:  'ERCOT Market Outlook — Q1 2026',
+  },
+];
+
+/* ---------- Top 10 Accounts Table ---------- */
+function AccountsTable() {
+  return (
+    <section>
+      <header style={{
+        display: 'flex', alignItems: 'baseline', justifyContent: 'space-between',
+        marginBottom: 14, gap: 16,
+      }}>
+        <Overline>Top 10 accounts to reach</Overline>
+        <span className="mono" style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+          ranked by fit score
+        </span>
+      </header>
+
+      <div style={{
+        border: '1px solid var(--border)',
+        borderRadius: 'var(--radius-card)',
+        background: 'var(--bg)',
+        overflow: 'hidden',
+      }}>
+        {ACCOUNTS.map((a, i) => (
+          <div key={a.rank} className="account-row" style={{
+            display: 'grid',
+            gridTemplateColumns: '40px 1.3fr 110px 1.8fr 160px',
+            gap: 18,
+            padding: '14px 20px',
+            borderBottom: i < ACCOUNTS.length - 1 ? '1px solid var(--border)' : 'none',
+            alignItems: 'center',
+            transition: 'background .1s',
+          }}>
+            <div className="mono" style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 500 }}>{a.rank}</div>
+
+            <div>
+              <div style={{ fontSize: 14, fontWeight: 600, letterSpacing: '-0.005em', marginBottom: 4 }}>{a.name}</div>
+              <ArchetypeBadge kind={a.archetype} />
+            </div>
+
+            <div><ScoreBadge value={a.score} /></div>
+
+            <div style={{ fontSize: 12.5, color: 'var(--text-sec)', lineHeight: 1.5, textWrap: 'pretty' }}>{a.rat}</div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+              <a href="Relay Account Radar.html" className="draft-btn" style={{
+                display: 'inline-flex', alignItems: 'center', gap: 6,
+                padding: '6px 11px',
+                border: '1px solid var(--border-med)',
+                borderRadius: 'var(--radius-card)',
+                background: 'var(--bg)',
+                color: 'var(--text)',
+                textDecoration: 'none',
+                fontFamily: 'inherit',
+                fontSize: 12.5, fontWeight: 500,
+                transition: 'all .12s',
+                whiteSpace: 'nowrap',
+              }}>
+                <IconMail size={12} />
+                Draft outreach
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <p style={{
+        margin: '12px 2px 0', fontSize: 12, color: 'var(--text-muted)',
+        lineHeight: 1.55, maxWidth: 860, textWrap: 'pretty',
+      }}>
+        Ranked by a deterministic four-component formula (market presence · portfolio size · recent activity · Modo relevance). LLM writes rationale, doesn't set numbers. <a href="#" style={{ color: 'var(--green-dark)', textDecoration: 'none', fontWeight: 500, borderBottom: '1px solid var(--green-soft)' }}>See scoring methodology.</a>
+      </p>
+    </section>
+  );
+}
+
+/* ---------- LinkedIn Angles ---------- */
+function AnglesGrid() {
+  return (
+    <section>
+      <header style={{ marginBottom: 14 }}>
+        <Overline>Three LinkedIn angles for the launch</Overline>
+      </header>
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(3, 1fr)',
+        gap: 16,
+      }}>
+        {ANGLES.map(a => (
+          <article key={a.id} className="angle-card" style={{
+            border: '1px solid var(--border)',
+            borderRadius: 'var(--radius-card)',
+            background: 'var(--bg)',
+            padding: 22,
+            display: 'flex', flexDirection: 'column', gap: 14,
+            transition: 'border-color .15s',
+          }}>
+            <div className="mono" style={{ fontSize: 11, color: 'var(--text-muted)', letterSpacing: '0.04em' }}>
+              Angle {a.id}
+            </div>
+            <h3 style={{
+              margin: 0, fontSize: 15, fontWeight: 600,
+              letterSpacing: '-0.01em', lineHeight: 1.3,
+              textWrap: 'balance',
+            }}>{a.title}</h3>
+            <p style={{
+              margin: 0, fontSize: 13, lineHeight: 1.6,
+              color: 'var(--text-sec)', textWrap: 'pretty',
+              flex: 1,
+            }}>{a.body}</p>
+
+            <a href="#" style={{
+              display: 'inline-flex', alignItems: 'center', gap: 5,
+              color: 'var(--green-dark)',
+              fontSize: 13, fontWeight: 600,
+              textDecoration: 'none',
+              letterSpacing: '-0.005em',
+            }}>
+              {a.cta} <IconArrowRight size={13} />
+            </a>
+
+            <div style={{ paddingTop: 12, borderTop: '1px solid var(--border)' }}>
+              <SourceChip domain="modoenergy.com" label={a.chip} />
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Podcast Card ---------- */
+function PodcastCard() {
+  return (
+    <section>
+      <header style={{ marginBottom: 14 }}>
+        <OverlineWithIcon icon={IconMic}>Podcast guest pitch</OverlineWithIcon>
+      </header>
+      <div style={{
+        border: '1px solid var(--border)',
+        borderRadius: 'var(--radius-card)',
+        background: 'var(--bg)',
+        padding: 24,
+      }}>
+        <div style={{ marginBottom: 20 }}>
+          <Overline style={{ marginBottom: 6 }}>Guest</Overline>
+          <div style={{ fontSize: 14, fontWeight: 600, letterSpacing: '-0.005em' }}>
+            Sarah Williams, VP of Originations at Key Capture Energy
+          </div>
+        </div>
+
+        <div style={{ marginBottom: 22 }}>
+          <Overline style={{ marginBottom: 6 }}>Hook</Overline>
+          <p style={{ margin: 0, fontSize: 13, color: 'var(--text-sec)', lineHeight: 1.6, textWrap: 'pretty' }}>
+            Storage-only developers are uniquely exposed to the gap between reference price mechanisms and real-time volatility. Key Capture has projects in both NYISO and ERCOT at scale — what does their bid strategy look like when one market is contracted and the other is merchant?
+          </p>
+        </div>
+
+        <div>
+          <Overline style={{ marginBottom: 10 }}>Conversation arcs</Overline>
+          <ol style={{ margin: 0, padding: 0, listStyle: 'none', counterReset: 'arc' }}>
+            {[
+              'How Key Capture decides NYISO vs. ERCOT for new queue positions',
+              'Practical risks of ISC strike price design as developers see them',
+              'Where the financing market is tightest for 4-hour vs 8-hour systems',
+            ].map((txt, i, arr) => (
+              <li key={i} style={{
+                display: 'grid',
+                gridTemplateColumns: '28px 1fr',
+                gap: 12,
+                padding: '10px 0',
+                borderTop: i === 0 ? 'none' : '1px solid var(--border)',
+                fontSize: 13,
+                color: 'var(--text)',
+                lineHeight: 1.55,
+              }}>
+                <span className="mono" style={{ color: 'var(--text-muted)', fontSize: 11.5, paddingTop: 2 }}>
+                  0{i + 1}
+                </span>
+                <span>{txt}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Research Question Card ---------- */
+function ResearchCard() {
+  return (
+    <section>
+      <header style={{ marginBottom: 14 }}>
+        <OverlineWithIcon icon={IconLightbulb}>Research question for Alex's team</OverlineWithIcon>
+      </header>
+      <div style={{
+        border: '1px solid var(--border)',
+        borderRadius: 'var(--radius-card)',
+        background: 'var(--bg)',
+        padding: 24,
+      }}>
+        <h3 style={{
+          margin: '0 0 12px', fontSize: 14, fontWeight: 600,
+          letterSpacing: '-0.005em', lineHeight: 1.4, textWrap: 'balance',
+        }}>
+          How well-correlated are NYSERDA ISC strike prices with realised market reference prices?
+        </h3>
+
+        <p style={{
+          margin: '0 0 16px', fontSize: 13, color: 'var(--text-sec)',
+          lineHeight: 1.6, textWrap: 'pretty',
+        }}>
+          Modo has published the forecast model, the March benchmark, and the strike-price methodology overview. What's missing is a post-hoc look at ISC Round 1 and 2 winners — did they pick zones and durations that outperformed the reference? If yes, that's a story about well-priced ISC. If no, the program is subsidising marginal assets. Either answer is a report worth writing.
+        </p>
+
+        <div style={{
+          background: 'var(--green-soft)',
+          padding: '10px 14px',
+          borderRadius: 4,
+          fontSize: 12,
+          color: 'var(--green-dark)',
+          fontWeight: 500,
+          lineHeight: 1.5,
+          marginBottom: 16,
+          display: 'flex', alignItems: 'flex-start', gap: 8,
+        }}>
+          <span style={{ fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', fontSize: 10, paddingTop: 2, flexShrink: 0 }}>Gap identified ·</span>
+          <span>Modo covers mechanisms separately, competitors are silent on this question.</span>
+        </div>
+
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          <SourceChip domain="modoenergy.com" label="NYISO Market Outlook" />
+          <SourceChip domain="modoenergy.com" label="NYISO March 2026 RCP" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Root ---------- */
+function App() {
+  const [dataState, setDataState] = useState('cached');
+  const [lastRefresh, setLastRefresh] = useState(4);
+  const [refreshing, setRefreshing] = useState(false);
+
+  useEffect(() => {
+    if (lastRefresh < 0) return;
+    const id = setInterval(() => setLastRefresh(n => n + 1), 60000);
+    return () => clearInterval(id);
+  }, [lastRefresh]);
+
+  const handleRefresh = () => {
+    if (refreshing) return;
+    setRefreshing(true);
+    setTimeout(() => {
+      setRefreshing(false);
+      setLastRefresh(-1);
+      setDataState('live');
+      setTimeout(() => setDataState('cached'), 3000);
+    }, 900);
+  };
+
+  const lastRefreshText = lastRefresh < 0 ? 'just now' : `${lastRefresh} min ago`;
+
+  return (
+    <div style={{ background: 'var(--bg)', minHeight: '100vh' }}>
+      <TopNav
+        lastRefreshText={lastRefreshText}
+        dataState={dataState}
+        onRefresh={handleRefresh}
+        refreshing={refreshing}
+      />
+
+      <main style={{ maxWidth: 1280, margin: '0 auto', padding: '32px 32px 80px' }}>
+
+        {/* Breadcrumb */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 14, fontSize: 12 }}>
+          <span className="mono" style={{ color: 'var(--text-muted)' }}>relay</span>
+          <span style={{ color: 'var(--text-muted)' }}>/</span>
+          <span className="mono" style={{ color: 'var(--text-muted)' }}>launch-playbook</span>
+          <span style={{ color: 'var(--text-muted)' }}>/</span>
+          <span className="mono" style={{ color: 'var(--text)' }}>nyiso</span>
+        </div>
+
+        {/* Page header */}
+        <header style={{ marginBottom: 36 }}>
+          <div style={{
+            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+            gap: 24, marginBottom: 10,
+          }}>
+            <h1 style={{
+              margin: 0, fontSize: 30, fontWeight: 700, letterSpacing: '-0.022em',
+            }}>Launch Playbook</h1>
+            <StateDot state={dataState} />
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+            <span style={{ fontSize: 14, fontWeight: 500, color: 'var(--text)' }}>NYISO</span>
+            <span style={{ color: 'var(--text-muted)' }}>·</span>
+            <span style={{ fontSize: 14, color: 'var(--text-sec)' }}>launched</span>
+            <span className="mono" style={{ fontSize: 13, color: 'var(--text)', fontWeight: 500 }}>7 Apr 2026</span>
+          </div>
+          <p style={{
+            margin: 0, fontSize: 13, color: 'var(--text-muted)',
+            lineHeight: 1.55, maxWidth: 820,
+          }}>
+            Week-one plan for a Growth Associate, generated from public signals, Modo's published research, and the fit scoring model.
+          </p>
+        </header>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 44 }}>
+          <AccountsTable />
+          <AnglesGrid />
+
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            gap: 24,
+            alignItems: 'start',
+          }}>
+            <PodcastCard />
+            <ResearchCard />
+          </div>
+        </div>
+
+        <footer style={{
+          marginTop: 56, paddingTop: 24, borderTop: '1px solid var(--border)',
+          display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+          fontSize: 12, color: 'var(--text-muted)', flexWrap: 'wrap', gap: 16,
+        }}>
+          <div className="mono">relay / launch-playbook / nyiso · generated 2026-04-21</div>
+          <div style={{ display: 'flex', gap: 18 }}>
+            <a href="Relay Design System.html" style={{ color: 'var(--text-sec)', textDecoration: 'none' }}>Design system</a>
+            <span>·</span>
+            <a href="Relay Market Pulse.html" style={{ color: 'var(--text-sec)', textDecoration: 'none' }}>Market Pulse</a>
+            <span>·</span>
+            <a href="Relay Account Radar.html" style={{ color: 'var(--text-sec)', textDecoration: 'none' }}>Account Radar</a>
+          </div>
+        </footer>
+
+      </main>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

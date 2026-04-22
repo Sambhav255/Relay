@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Relay — Market Pulse</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --bg:         #FFFFFF;
+    --bg-soft:    #FAFBFC;
+    --text:       #0A0A0F;
+    --text-sec:   #5F6472;
+    --text-muted: #8A90A0;
+    --border:     #E8EAF0;
+    --border-med: #D0D4DC;
+    --green:      #1FAB62;
+    --green-dark: #168449;
+    --green-soft: #E8F8EF;
+    --red:        #D94E4E;
+    --amber:      #E8A23B;
+
+    --radius-card: 6px;
+    --radius-pill: 4px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-feature-settings: 'tnum' 1, 'calt' 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .overline {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 500;
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+  }
+  @keyframes pulse-dot {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(31, 171, 98, 0.5); }
+    50%      { box-shadow: 0 0 0 6px rgba(31, 171, 98, 0); }
+  }
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+  .article-card { transition: border-color .15s ease; }
+  .article-card:hover { border-color: var(--green) !important; }
+  .signal-row:hover { background: var(--bg-soft); }
+  ::selection { background: var(--green-soft); color: var(--green-dark); }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+/* ---------- Icons ---------- */
+const Icon = ({ size = 14, stroke = 'currentColor', strokeWidth = 1.5, fill = 'none', style, children }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke={stroke} strokeWidth={strokeWidth}
+       strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, display: 'block', ...style }}>
+    {children}
+  </svg>
+);
+const IconExternalLink = (p) => (<Icon {...p}><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></Icon>);
+const IconRefresh = (p) => (<Icon {...p}><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16" /><path d="M3 21v-5h5" /></Icon>);
+const IconSearch = (p) => (<Icon {...p}><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></Icon>);
+const IconFilter = (p) => (<Icon {...p}><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z" /></Icon>);
+
+const RelayMark = ({ size = 20 }) => (
+  <svg width={size} height={size} viewBox="0 0 20 20" fill="none" style={{ flexShrink: 0, display: 'block' }}>
+    <rect width="20" height="20" rx="3" fill="#1FAB62" />
+    <rect x="11" y="4" width="5" height="2" fill="#FFFFFF" />
+    <rect x="11" y="4" width="2" height="5" fill="#FFFFFF" />
+  </svg>
+);
+
+/* ---------- Primitives ---------- */
+const Overline = ({ children, style }) => (
+  <div className="overline" style={style}>{children}</div>
+);
+
+const TypeBadge = ({ label }) => (
+  <span style={{
+    display: 'inline-flex',
+    padding: '3px 7px',
+    border: '1px solid var(--border)',
+    background: 'var(--bg-soft)',
+    color: 'var(--text-sec)',
+    borderRadius: 3,
+    fontSize: 10,
+    fontWeight: 600,
+    letterSpacing: '0.08em',
+    textTransform: 'uppercase',
+    fontFamily: 'DM Sans, sans-serif',
+  }}>
+    {label}
+  </span>
+);
+
+const SourceChip = ({ domain, href = '#' }) => (
+  <a href={href} target="_blank" rel="noreferrer" style={{
+    display: 'inline-flex', alignItems: 'center', gap: 6,
+    padding: '4px 9px 4px 10px',
+    border: '1px solid var(--border-med)',
+    borderRadius: 'var(--radius-pill)',
+    background: 'var(--bg)',
+    fontSize: 12,
+    fontWeight: 500,
+    color: 'var(--text)',
+    textDecoration: 'none',
+    lineHeight: 1.5,
+    fontFamily: 'JetBrains Mono, ui-monospace, monospace',
+    whiteSpace: 'nowrap',
+  }}>
+    <span style={{ width: 5, height: 5, borderRadius: '50%', background: 'var(--green)' }} />
+    {domain}
+    <IconExternalLink size={11} stroke="var(--text-muted)" />
+  </a>
+);
+
+const StateDot = ({ state = 'live' }) => {
+  const cfg = {
+    live:   { color: 'var(--green)',      label: 'Live',   pulse: true  },
+    cached: { color: 'var(--amber)',      label: 'Cached', pulse: false },
+    seed:   { color: 'var(--text-muted)', label: 'Seed',   pulse: false },
+  }[state];
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+      <span style={{
+        width: 8, height: 8, borderRadius: '50%',
+        background: cfg.color,
+        animation: cfg.pulse ? 'pulse-dot 1.8s infinite' : 'none',
+      }} />
+      <span className="overline" style={{ color: 'var(--text-sec)' }}>{cfg.label}</span>
+    </span>
+  );
+};
+
+const EntityPill = ({ name }) => (
+  <span style={{
+    display: 'inline-flex', alignItems: 'center',
+    padding: '3px 9px',
+    background: '#EEF0F4',
+    color: 'var(--text)',
+    borderRadius: 'var(--radius-pill)',
+    fontSize: 12,
+    fontWeight: 500,
+    letterSpacing: '-0.005em',
+  }}>{name}</span>
+);
+
+/* ---------- Top Nav ---------- */
+function TopNav({ lastRefreshText, dataState, onRefresh, refreshing }) {
+  const tabs = ['Market Pulse', 'Account Radar', 'Launch Playbook'];
+  const [active] = useState('Market Pulse');
+
+  return (
+    <nav style={{
+      position: 'sticky', top: 0, zIndex: 50,
+      background: 'rgba(255,255,255,0.92)',
+      backdropFilter: 'saturate(140%) blur(8px)',
+      borderBottom: '1px solid var(--border)',
+    }}>
+      <div style={{
+        maxWidth: 1360, margin: '0 auto',
+        padding: '14px 32px',
+        display: 'flex', alignItems: 'center', gap: 32,
+      }}>
+        <a href="Relay Design System.html" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: 'inherit' }}>
+          <RelayMark size={20} />
+          <span style={{ fontWeight: 600, fontSize: 15, letterSpacing: '-0.01em' }}>Relay</span>
+          <span className="mono" style={{
+            fontSize: 10, color: 'var(--text-muted)', padding: '2px 6px',
+            border: '1px solid var(--border)', borderRadius: 3, marginLeft: 4,
+          }}>v0.4.1</span>
+        </a>
+
+        <div style={{ display: 'flex', gap: 2, marginLeft: 8 }}>
+          {tabs.map(t => {
+            const on = active === t;
+            return (
+              <button key={t} style={{
+                background: 'transparent', border: 'none',
+                padding: '8px 14px',
+                fontFamily: 'inherit', fontSize: 13.5,
+                fontWeight: on ? 600 : 500,
+                color: on ? 'var(--text)' : 'var(--text-sec)',
+                cursor: 'pointer', position: 'relative',
+                letterSpacing: '-0.005em',
+              }}>
+                {t}
+                {on && <span style={{
+                  position: 'absolute', left: 14, right: 14, bottom: -15, height: 2,
+                  background: 'var(--green)',
+                }} />}
+              </button>
+            );
+          })}
+        </div>
+
+        <div style={{ flex: 1 }} />
+
+        <div style={{
+          display: 'flex', alignItems: 'center', gap: 8,
+          padding: '6px 10px',
+          border: '1px solid var(--border)',
+          borderRadius: 'var(--radius-card)',
+          color: 'var(--text-muted)',
+          minWidth: 220,
+          background: 'var(--bg-soft)',
+        }}>
+          <IconSearch size={13} />
+          <span style={{ fontSize: 12.5 }}>Search accounts, assets…</span>
+          <span className="mono" style={{ marginLeft: 'auto', fontSize: 10, border: '1px solid var(--border)', padding: '1px 5px', borderRadius: 3, color: 'var(--text-muted)', background: 'var(--bg)' }}>⌘K</span>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span style={{
+            width: 7, height: 7, borderRadius: '50%',
+            background: dataState === 'live' ? 'var(--green)' : dataState === 'cached' ? 'var(--amber)' : 'var(--text-muted)',
+            animation: dataState === 'live' ? 'pulse-dot 2s infinite' : 'none',
+          }} />
+          <span className="mono" style={{ fontSize: 12, color: 'var(--text-sec)' }}>
+            Last refreshed: {lastRefreshText}
+          </span>
+        </div>
+
+        <button onClick={onRefresh} disabled={refreshing} style={{
+          display: 'flex', alignItems: 'center', gap: 6,
+          background: 'var(--text)',
+          color: '#fff',
+          border: '1px solid var(--text)',
+          borderRadius: 'var(--radius-card)',
+          padding: '7px 12px',
+          fontFamily: 'inherit', fontSize: 13, fontWeight: 500,
+          cursor: refreshing ? 'default' : 'pointer',
+          opacity: refreshing ? 0.9 : 1,
+        }}>
+          <span style={{
+            display: 'inline-flex',
+            animation: refreshing ? 'spin 0.9s linear infinite' : 'none',
+          }}>
+            <IconRefresh size={13} />
+          </span>
+          Refresh
+        </button>
+      </div>
+    </nav>
+  );
+}
+
+/* ---------- Data ---------- */
+const SIGNALS = [
+  { type: 'QUEUE',      date: '2026-04-10', zone: 'Zone F — Capital',        cap: '200 MW / 4h', entity: 'Key Capture Energy',
+    head: 'Key Capture Energy advances 200 MW / 800 MWh battery in NYISO Zone F to Class Year 2025',
+    sum:  'Project clears system impact study milestone; targeting Class Year 2025 with commercial operations in 2027. Third KCE project in the capital zone this cycle.',
+    src:  'nyiso.com' },
+  { type: 'REGULATORY', date: '2026-04-05', zone: null, cap: null, entity: 'NYSERDA',
+    head: 'NYSERDA Index Storage Credit Round 3 solicitation opens with revised strike price methodology',
+    sum:  'Round 3 introduces a zone-weighted strike price and a tightened revenue-sharing band. Bids due August 2026; ~1.5 GW target.',
+    src:  'nyserda.ny.gov' },
+  { type: 'PRESS',      date: '2026-03-15', zone: 'Zone A–B — Western',      cap: '300 MW / 4h', entity: 'NextEra Energy Resources',
+    head: 'NextEra Energy Resources announces 300 MW NYISO pipeline expansion',
+    sum:  'Announcement names two Western zone sites and signals first generalist developer pipeline shift into NY this cycle.',
+    src:  'nexteraenergyresources.com' },
+  { type: 'FINANCING',  date: '2026-03-27', zone: null, cap: null, entity: 'Jupiter Power',
+    head: 'Jupiter Power closes $150M debt facility for NY and New England storage',
+    sum:  'Facility backed by a syndicate of three commercial banks. Proceeds earmarked for 2026–2027 NYISO and ISO-NE build-out.',
+    src:  'jupiterpower.io' },
+  { type: 'COD',        date: '2026-04-01', zone: 'Zone C — Central',        cap: '20 MW / 4h',  entity: 'Convergent Energy + Power',
+    head: 'Convergent Energy + Power commissions 20 MW BESS in Upstate NY',
+    sum:  'First COD in Zone C this year. Contracted under NYSERDA ISC Round 2 with a supplementary wholesale revenue stack.',
+    src:  'convergentep.com' },
+  { type: 'REGULATORY', date: '2026-03-08', zone: null, cap: null, entity: 'NYISO',
+    head: 'NYISO sets 2025/26 CAFs — upstate jumps from 67% to 79%',
+    sum:  'Capacity Accreditation Factors for the 2025/26 delivery year lift upstate 4-hour storage by 12 pts, compressing the downstate premium.',
+    src:  'nyiso.com' },
+  { type: 'QUEUE',      date: '2026-04-12', zone: 'Zone G — Hudson Valley',  cap: '100 MW / 4h', entity: 'Plus Power',
+    head: 'Plus Power files interconnection for 100 MW Hudson Valley project',
+    sum:  'Filing marks Plus Power\'s first NYISO interconnection of 2026. Site adjacent to a Con Edison load pocket.',
+    src:  'nyiso.com' },
+];
+
+const ARTICLES = [
+  { source: 'MODO',       modo: true,  date: '2026-04-14', author: 'Aaron Orelowitz',
+    title: 'NYISO Market Outlook Report — Q1 2026',
+    sum:   'TB4 spreads start at $50k/MW-year, dip to $39k by 2030, recover to $55k by 2041, and hold above $50k through 2049. Upstate offers widest arbitrage; NYC offers highest capacity.' },
+  { source: 'MODO',       modo: true,  date: '2026-04-07', author: 'Aaron Orelowitz',
+    title: 'NYISO in March 2026: RCP drove reference price convergence',
+    sum:   'Upstate reference prices rose 29–43% YoY, narrowing gap with NYC. Capital zone RT TB4 spreads hit $267/MW-day (+34% YoY).' },
+  { source: 'MODO',       modo: true,  date: '2026-04-17', author: null,
+    title: 'How FCA-regulated BESS benchmarks unlock revenue swaps',
+    sum:   'The ME BESS GB Index is the first BESS revenue benchmark authorised by the FCA, enabling fixed-for-floating revenue swaps.' },
+  { source: 'MODO',       modo: true,  date: '2026-01-08', author: null,
+    title: 'AI Analyst is now live in the Terminal',
+    sum:   'Ko, the first AI built specifically for energy transition decisions, launches in the Modo Terminal.' },
+  { source: 'AURORA',     modo: false, date: '2026-03-15', author: null,
+    title: 'New York state of play: battery storage in NYISO',
+    sum:   'Aurora Energy Research perspective on NYISO BESS market.' },
+  { source: 'LCP DELTA',  modo: false, date: '2026-03-20', author: null,
+    title: 'GB storage market update Q1 2026',
+    sum:   'LCP Delta quarterly update on GB battery storage.' },
+];
+
+const THEMES = [
+  { title: 'Upstate is catching up to NYC',
+    body:  "NYISO's 2025/26 CAFs lifted upstate capacity accreditation from 67% to 79%. Combined with 29–43% YoY reference price rises, the investment thesis has shifted meaningfully north of NYC in under six months." },
+  { title: 'Real-time captures what day-ahead misses',
+    body:  "Capital zone RT TB4 hit $267/MW-day in March, up 34% YoY. REAPs held flat. Batteries not optimising to real-time are systematically underearning — and that's not priced into most ISC bid models." },
+  { title: 'Storage-only developers are the active cohort',
+    body:  "Of the seven NYISO signals in the last 30 days, five come from storage-only developers. Generalists haven't shifted pipeline into NY yet; specialists already have." },
+];
+
+/* ---------- Signals card ---------- */
+function SignalsCard() {
+  const [filter, setFilter] = useState('ALL');
+  const types = ['ALL', 'QUEUE', 'REGULATORY', 'PRESS', 'FINANCING', 'COD'];
+  const filtered = filter === 'ALL' ? SIGNALS : SIGNALS.filter(s => s.type === filter);
+
+  return (
+    <section style={{
+      border: '1px solid var(--border)',
+      borderRadius: 'var(--radius-card)',
+      background: 'var(--bg)',
+    }}>
+      <header style={{
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        padding: '16px 22px',
+        borderBottom: '1px solid var(--border)', gap: 16,
+      }}>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
+          <Overline>Signals · Last 30 days</Overline>
+          <span className="mono" style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+            {filtered.length} / {SIGNALS.length}
+          </span>
+        </div>
+        <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
+          <IconFilter size={12} stroke="var(--text-muted)" style={{ marginRight: 4 }} />
+          {types.map(t => {
+            const on = filter === t;
+            return (
+              <button key={t} onClick={() => setFilter(t)} style={{
+                border: '1px solid ' + (on ? 'var(--text)' : 'var(--border)'),
+                background: on ? 'var(--text)' : 'var(--bg)',
+                color: on ? '#fff' : 'var(--text-sec)',
+                borderRadius: 3,
+                padding: '3px 7px',
+                fontSize: 10,
+                fontWeight: 600,
+                letterSpacing: '0.08em',
+                textTransform: 'uppercase',
+                fontFamily: 'DM Sans, sans-serif',
+                cursor: 'pointer',
+              }}>{t}</button>
+            );
+          })}
+        </div>
+      </header>
+
+      <div>
+        {filtered.map((s, i) => (
+          <div key={s.date + s.head} className="signal-row" style={{
+            display: 'grid',
+            gridTemplateColumns: '1fr auto',
+            gap: 20,
+            padding: '18px 22px',
+            borderBottom: i < filtered.length - 1 ? '1px solid var(--border)' : 'none',
+            alignItems: 'flex-start',
+          }}>
+            <div>
+              {/* Meta row */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
+                <TypeBadge label={s.type} />
+                <span style={{ width: 3, height: 3, borderRadius: '50%', background: 'var(--border-med)' }} />
+                <span className="mono" style={{ fontSize: 12, color: 'var(--text-sec)' }}>{s.date}</span>
+                {s.zone && (<>
+                  <span style={{ width: 3, height: 3, borderRadius: '50%', background: 'var(--border-med)' }} />
+                  <span style={{ fontSize: 12.5, color: 'var(--text-sec)' }}>{s.zone}</span>
+                </>)}
+                {s.cap && (<>
+                  <span style={{ width: 3, height: 3, borderRadius: '50%', background: 'var(--border-med)' }} />
+                  <span className="mono" style={{ fontSize: 12, color: 'var(--text)', fontWeight: 500 }}>{s.cap}</span>
+                </>)}
+              </div>
+
+              <h3 style={{
+                margin: 0, fontSize: 14, fontWeight: 500, lineHeight: 1.4,
+                letterSpacing: '-0.005em', color: 'var(--text)',
+              }}>{s.head}</h3>
+
+              <p style={{
+                margin: '6px 0 12px', fontSize: 13, lineHeight: 1.55,
+                color: 'var(--text-sec)', maxWidth: 680, textWrap: 'pretty',
+              }}>{s.sum}</p>
+
+              <EntityPill name={s.entity} />
+            </div>
+
+            <div style={{ paddingTop: 2 }}>
+              <SourceChip domain={s.src} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Article card ---------- */
+function ArticleCard({ a }) {
+  const accent = a.modo ? 'var(--green)' : 'var(--border-med)';
+  return (
+    <article className="article-card" style={{
+      position: 'relative',
+      border: '1px solid var(--border)',
+      borderLeft: `3px solid ${accent}`,
+      borderRadius: 'var(--radius-card)',
+      background: 'var(--bg)',
+      padding: '18px 20px 18px 20px',
+      cursor: 'pointer',
+    }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10, flexWrap: 'wrap' }}>
+        <span style={{
+          fontSize: 10, fontWeight: 700, letterSpacing: '0.1em',
+          color: a.modo ? 'var(--green-dark)' : 'var(--text-sec)',
+          fontFamily: 'DM Sans, sans-serif',
+        }}>{a.source}</span>
+        <span style={{ width: 3, height: 3, borderRadius: '50%', background: 'var(--border-med)' }} />
+        <span className="mono" style={{ fontSize: 11.5, color: 'var(--text-sec)' }}>{a.date}</span>
+        {a.author && (<>
+          <span style={{ width: 3, height: 3, borderRadius: '50%', background: 'var(--border-med)' }} />
+          <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{a.author}</span>
+        </>)}
+      </div>
+      <h4 style={{
+        margin: 0, fontSize: 14, fontWeight: 600, lineHeight: 1.35,
+        letterSpacing: '-0.005em', textWrap: 'balance',
+      }}>{a.title}</h4>
+      <p style={{
+        margin: '6px 0 0', fontSize: 12.5, lineHeight: 1.55,
+        color: 'var(--text-sec)', textWrap: 'pretty',
+      }}>{a.sum}</p>
+    </article>
+  );
+}
+
+/* ---------- Themes panel ---------- */
+function ThemesPanel() {
+  return (
+    <section style={{
+      background: 'var(--bg-soft)',
+      border: '1px solid var(--border)',
+      borderRadius: 'var(--radius-card)',
+      padding: 28,
+    }}>
+      <header style={{
+        display: 'flex', alignItems: 'baseline', justifyContent: 'space-between',
+        gap: 16, marginBottom: 22,
+      }}>
+        <Overline>Themes of the week</Overline>
+        <span className="mono" style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+          Wk 15 · 2026 · synthesised by Relay
+        </span>
+      </header>
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(3, 1fr)',
+        gap: 24,
+      }}>
+        {THEMES.map((t, i) => (
+          <div key={t.title} style={{
+            paddingLeft: 16,
+            borderLeft: '2px solid var(--green)',
+          }}>
+            <div className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 8 }}>
+              0{i + 1}
+            </div>
+            <h4 style={{
+              margin: 0, fontSize: 14, fontWeight: 600,
+              letterSpacing: '-0.005em', lineHeight: 1.35, textWrap: 'balance',
+            }}>{t.title}</h4>
+            <p style={{
+              margin: '8px 0 0', fontSize: 13, lineHeight: 1.6,
+              color: 'var(--text-sec)', textWrap: 'pretty',
+            }}>{t.body}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Summary metrics strip ---------- */
+function SummaryStrip() {
+  const items = [
+    { k: 'Signals captured',      v: '7',    u: '· last 30d' },
+    { k: 'Zones affected',        v: '4',    u: '/ 11' },
+    { k: 'New MW in queue',       v: '600',  u: 'MW' },
+    { k: 'Capital deployed',      v: '$150', u: 'M debt' },
+    { k: 'Capital zone RT TB4',   v: '267',  u: '$/MW-day', trend: '+34%' },
+  ];
+  return (
+    <div style={{
+      display: 'grid',
+      gridTemplateColumns: 'repeat(5, 1fr)',
+      gap: 0,
+      border: '1px solid var(--border)',
+      borderRadius: 'var(--radius-card)',
+      background: 'var(--bg)',
+      overflow: 'hidden',
+    }}>
+      {items.map((it, i) => (
+        <div key={it.k} style={{
+          padding: '16px 20px',
+          borderRight: i < items.length - 1 ? '1px solid var(--border)' : 'none',
+        }}>
+          <Overline style={{ marginBottom: 8, fontSize: 10 }}>{it.k}</Overline>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 5 }}>
+            <span className="mono" style={{ fontSize: 22, fontWeight: 500, letterSpacing: '-0.015em' }}>{it.v}</span>
+            <span className="mono" style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>{it.u}</span>
+            {it.trend && (
+              <span className="mono" style={{
+                fontSize: 11, color: 'var(--green-dark)',
+                background: 'var(--green-soft)', padding: '1px 5px',
+                borderRadius: 3, marginLeft: 'auto', fontWeight: 500,
+              }}>{it.trend} YoY</span>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ---------- Root ---------- */
+function App() {
+  const [dataState, setDataState] = useState('cached');
+  const [lastRefresh, setLastRefresh] = useState(4); // minutes; -1 = "just now"
+  const [refreshing, setRefreshing] = useState(false);
+
+  useEffect(() => {
+    if (lastRefresh < 0) return;
+    const id = setInterval(() => setLastRefresh(n => n + 1), 60000);
+    return () => clearInterval(id);
+  }, [lastRefresh]);
+
+  const handleRefresh = () => {
+    if (refreshing) return;
+    setRefreshing(true);
+    setTimeout(() => {
+      setRefreshing(false);
+      setLastRefresh(-1);
+      setDataState('live');
+      setTimeout(() => setDataState('cached'), 3000);
+    }, 900);
+  };
+
+  const lastRefreshText = lastRefresh < 0 ? 'just now' : `${lastRefresh} min ago`;
+
+  return (
+    <div style={{ background: 'var(--bg)', minHeight: '100vh' }}>
+      <TopNav
+        lastRefreshText={lastRefreshText}
+        dataState={dataState}
+        onRefresh={handleRefresh}
+        refreshing={refreshing}
+      />
+
+      <main style={{ maxWidth: 1360, margin: '0 auto', padding: '36px 32px 80px' }}>
+
+        {/* Breadcrumb */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 14, fontSize: 12 }}>
+          <span className="mono" style={{ color: 'var(--text-muted)' }}>relay</span>
+          <span style={{ color: 'var(--text-muted)' }}>/</span>
+          <span className="mono" style={{ color: 'var(--text-muted)' }}>market-pulse</span>
+          <span style={{ color: 'var(--text-muted)' }}>/</span>
+          <span className="mono" style={{ color: 'var(--text)' }}>nyiso</span>
+        </div>
+
+        {/* Title row */}
+        <header style={{
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          gap: 24, marginBottom: 10,
+        }}>
+          <h1 style={{
+            margin: 0, fontSize: 28, fontWeight: 700,
+            letterSpacing: '-0.02em',
+          }}>Market Pulse</h1>
+          <StateDot state={dataState} />
+        </header>
+
+        <p style={{
+          margin: '0 0 28px', fontSize: 14, lineHeight: 1.55,
+          color: 'var(--text-sec)', maxWidth: 900, textWrap: 'pretty',
+        }}>
+          What happened in NYISO last week. Sources: <span style={{ color: 'var(--text)', fontWeight: 500 }}>NYISO queue</span> · <span style={{ color: 'var(--text)', fontWeight: 500 }}>NYSERDA</span> · <span style={{ color: 'var(--text)', fontWeight: 500 }}>FERC</span> · <span style={{ color: 'var(--text)', fontWeight: 500 }}>public press</span> · <span style={{ color: 'var(--text)', fontWeight: 500 }}>Modo research</span>.
+        </p>
+
+        {/* Summary strip */}
+        <div style={{ marginBottom: 36 }}>
+          <SummaryStrip />
+        </div>
+
+        {/* Two-column grid */}
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: '1.4fr 1fr',
+          gap: 28,
+          marginBottom: 40,
+          alignItems: 'start',
+        }}>
+          <SignalsCard />
+
+          <section>
+            <header style={{
+              display: 'flex', alignItems: 'baseline', justifyContent: 'space-between',
+              padding: '0 4px 12px', marginBottom: 12,
+              borderBottom: '1px solid var(--border)',
+            }}>
+              <Overline>What Modo &amp; competitors said · {ARTICLES.length}</Overline>
+              <span className="mono" style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+                4 · MODO · 1 · AURORA · 1 · LCP
+              </span>
+            </header>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {ARTICLES.map(a => <ArticleCard key={a.title} a={a} />)}
+            </div>
+          </section>
+        </div>
+
+        {/* Themes */}
+        <ThemesPanel />
+
+        <footer style={{
+          marginTop: 48, paddingTop: 24, borderTop: '1px solid var(--border)',
+          display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+          fontSize: 12, color: 'var(--text-muted)', flexWrap: 'wrap', gap: 16,
+        }}>
+          <div className="mono">relay / market-pulse / nyiso · week 15 · 2026</div>
+          <div style={{ display: 'flex', gap: 18 }}>
+            <a href="Relay Design System.html" style={{ color: 'var(--text-sec)', textDecoration: 'none' }}>← Design system</a>
+            <span>·</span>
+            <span>Next refresh Monday 07:00 ET</span>
+          </div>
+        </footer>
+
+      </main>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

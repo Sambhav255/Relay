@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #ffffff;
+  --bg-soft: #fafbfc;
+  --text: #0a0a0f;
+  --text-sec: #5f6472;
+  --text-muted: #8a90a0;
+  --border: #e8eaf0;
+  --border-med: #d0d4dc;
+  --green: #1fab62;
+  --green-dark: #168449;
+  --green-soft: #e8f8ef;
+  --red: #d94e4e;
+  --amber: #e8a23b;
+  --amber-soft: #fdf4e6;
+  --amber-dark: #8a5a14;
+  --radius-card: 6px;
+  --radius-pill: 4px;
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mono {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-feature-settings: "tnum" 1, "calt" 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.overline {
+  color: var(--text-muted);
+  font-family: "DM Sans", sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(31 171 98 / 50%);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgb(31 171 98 / 0%);
+  }
+}
+
+::selection {
+  background: var(--green-soft);
+  color: var(--green-dark);
+}

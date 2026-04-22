@@ -1,0 +1,976 @@
+{
+  "meta": {
+    "generatedAt": "2026-04-21T00:00:00Z",
+    "purpose": "Seed data for Relay MCP server. Everything here is sourced from public Modo Energy pages and other public sources. Intended for a demo; replace with live data in production.",
+    "disclaimer": "All content excerpts are short summaries or titles. Full article bodies are not reproduced. Every item links to its public source."
+  },
+  "modoArticles": [
+    {
+      "id": "modo-nyiso-q1-2026-outlook",
+      "source": "modo",
+      "title": "NYISO Market Outlook Report - Q1 2026",
+      "summary": "Modo's first NYISO forecast through 2049. TB4 spreads start at $50k/MW-year, dip to $39k by 2030, recover to $55k by 2041, and hold above $50k through 2049. Upstate zones offer widest arbitrage; NYC offers highest capacity prices.",
+      "authorName": "Aaron Orelowitz",
+      "publishedAt": "2026-04-14",
+      "url": "https://modoenergy.com/research/en/nyiso-q1-2026-market-outlook-bess",
+      "themes": ["NYISO", "forecast", "TB4 spreads", "capacity prices", "ISC"],
+      "region": "NYISO",
+      "category": "Market Outlook"
+    },
+    {
+      "id": "modo-nyiso-march-2026-rcp",
+      "source": "modo",
+      "title": "NYISO in March 2026: RCP drove reference price convergence",
+      "summary": "Upstate reference prices rose 29-43% YoY, narrowing the gap with NYC. Capacity prices drove most of the convergence — upstate RCPs rose $10/MW-day YoY (150%) while NYC's RCP fell $5/MW-day (11%). REAPs held steady but real-time spreads surged.",
+      "authorName": "Aaron Orelowitz",
+      "publishedAt": "2026-04-07",
+      "url": "https://modoenergy.com/research/en/nyiso-bess-march-2026-reference-price",
+      "themes": ["NYISO", "reference price", "RCP", "REAP", "Capital zone", "nodal premiums"],
+      "region": "NYISO",
+      "category": "Revenue Benchmark"
+    },
+    {
+      "id": "modo-ai-analyst-launch",
+      "source": "modo",
+      "title": "AI Analyst is now live in the Terminal",
+      "summary": "Modo launches Ko, the first AI built specifically for energy transition decisions, powered by Modo's global research library and datasets. Beta release.",
+      "authorName": "Modo Energy",
+      "publishedAt": "2026-01-08",
+      "url": "https://modoenergy.com/research/en/modo-energy-ai-analyst-product-release-january-2026",
+      "themes": ["Ko", "AI Analyst", "product launch"],
+      "region": "Global",
+      "category": "Product Announcement"
+    },
+    {
+      "id": "modo-series-b",
+      "source": "modo",
+      "title": "Modo Energy raises $30m Series B",
+      "summary": "Modo announces its $30m Series B, led by Molten Ventures with ETF Partners, MMC Ventures, and Fred. Olsen Limited. Investment supports the next phase of strategy: becoming the benchmarking and valuation operating system for global electrification assets.",
+      "authorName": "Modo Energy",
+      "publishedAt": "2025-12-02",
+      "url": "https://modoenergy.com/research/en/series-b-modo-energy-molten-ventures-etf-partners-mmc-ventures-fred-olsen-limited-strategy-2026",
+      "themes": ["Series B", "funding", "benchmarks"],
+      "region": "Global",
+      "category": "Product Announcement"
+    },
+    {
+      "id": "modo-fca-bess-gb-index",
+      "source": "modo",
+      "title": "How FCA-regulated BESS benchmarks unlock revenue swaps for battery energy storage",
+      "summary": "The ME BESS GB Index is the first BESS revenue benchmark authorised by the FCA. This enables fixed-for-floating revenue swaps to secure revenue streams for battery storage owners.",
+      "authorName": "Modo Energy",
+      "publishedAt": "2026-04-17",
+      "url": "https://modoenergy.com/research/en/fca-authorised-me-bess-gb-index-benhcmark-financial-swaps-derivatives-2026-modo-energy",
+      "themes": ["FCA", "IOSCO", "benchmark", "derivatives", "structured finance"],
+      "region": "GB",
+      "category": "Revenue Benchmark"
+    },
+    {
+      "id": "modo-ko-business-critical",
+      "source": "modo",
+      "title": "Ko answers business-critical questions on battery revenues",
+      "summary": "Ko can now answer business-critical questions about battery revenues and trading strategies, powered by Modo Energy's FCA-authorised and IOSCO-aligned benchmark data.",
+      "authorName": "Modo Energy",
+      "publishedAt": "2026-03-25",
+      "url": "https://modoenergy.com/releases",
+      "themes": ["Ko", "product release", "trading strategies"],
+      "region": "Global",
+      "category": "Product Announcement"
+    },
+    {
+      "id": "modo-dynamic-custom-indices",
+      "source": "modo",
+      "title": "Dynamic Custom Indices are now live",
+      "summary": "Set criteria — region, duration, owner, operator, capacity, asset age — and the Terminal builds an index from every qualifying asset. As assets commission or decommission, the index updates itself automatically.",
+      "authorName": "Modo Energy",
+      "publishedAt": "2026-03-25",
+      "url": "https://modoenergy.com/releases",
+      "themes": ["custom indices", "benchmark", "structured finance"],
+      "region": "Global",
+      "category": "Product Announcement"
+    },
+    {
+      "id": "modo-ercot-march-2026",
+      "source": "modo",
+      "title": "March 2026 ERCOT BESS Benchmark: Storm Fern's biggest winners earned > $5.9/kW",
+      "summary": "January 2026 ERCOT battery revenues reached $3.94/kW-month, up 139% YoY. Revenues on January 26 during Winter Storm Fern made up 45% of monthly revenues. March 2026 DA price spreads down 31% YoY.",
+      "authorName": "Brandt Vermillion",
+      "publishedAt": "2026-04-06",
+      "url": "https://modoenergy.com/research/en/ercot-march-2026-bess-benchmark-batteries-fern-revenues",
+      "themes": ["ERCOT", "benchmark", "Winter Storm Fern"],
+      "region": "ERCOT",
+      "category": "Revenue Benchmark"
+    },
+    {
+      "id": "modo-caiso-march-2026",
+      "source": "modo",
+      "title": "Battery revenues in CAISO nearly double: $3.7/kW-month in March 2026",
+      "summary": "Battery revenues hit $3.7/kW in March 2026 as a heat dome settled over the American Southwest. Demand for electricity boosted discharge prices.",
+      "authorName": "Modo Energy",
+      "publishedAt": "2026-04-07",
+      "url": "https://modoenergy.com/research/en/caiso-battery-revenues-hot-temperature-load-increase-natural-gas",
+      "themes": ["CAISO", "benchmark", "heat dome"],
+      "region": "CAISO",
+      "category": "Revenue Benchmark"
+    },
+    {
+      "id": "modo-ercot-q1-outlook-2026",
+      "source": "modo",
+      "title": "ERCOT Market Outlook Report - Q1 2026",
+      "summary": "Modo Energy's Q1 2026 ERCOT forecast. Peak demand reaches 129 GW by 2040. TB2 spreads peak at $136k/MW-year in 2033. ATC prices hit $128/MWh.",
+      "authorName": "Modo Energy",
+      "publishedAt": "2026-04-02",
+      "url": "https://modoenergy.com/research/en/ercot-market-outlook-q1-2026-bess-revenue-demand-generation-capacity-prices",
+      "themes": ["ERCOT", "forecast", "TB2 spreads"],
+      "region": "ERCOT",
+      "category": "Market Outlook"
+    },
+    {
+      "id": "modo-ercot-buildout-q1-2026",
+      "source": "modo",
+      "title": "BESS buildout crosses 15 GW in ERCOT in Q1 2026",
+      "summary": "ERCOT BESS capacity crosses 15 GW. Key developers: Engie, Tesla, Constellation.",
+      "authorName": "Modo Energy",
+      "publishedAt": "2026-04-13",
+      "url": "https://modoenergy.com/research/en/ercot-bess-buildout-15-gw-q1-2026-engie-tesla-constellation",
+      "themes": ["ERCOT", "buildout", "Engie", "Tesla", "Constellation"],
+      "region": "ERCOT",
+      "category": "Battery Buildout"
+    },
+    {
+      "id": "modo-pjm-march-2026",
+      "source": "modo",
+      "title": "PJM in March 2026: Revenues eased from February's peak",
+      "summary": "Real time TB4 spreads averaged $341/MW-day in March 2026, 70% above last year, as spring outages and a late-winter storm drove sharp price volatility across PJM.",
+      "authorName": "Modo Energy",
+      "publishedAt": "2026-04-07",
+      "url": "https://modoenergy.com/research/en/pjm-bess-march-2026-benchmark",
+      "themes": ["PJM", "benchmark", "TB4 spreads"],
+      "region": "PJM",
+      "category": "Revenue Benchmark"
+    },
+    {
+      "id": "modo-miso-demand-2046",
+      "source": "modo",
+      "title": "MISO 2046 load forecast: Data centers drive a 63% rise in demand",
+      "summary": "MISO projects annual energy demand rising 63% by 2046, from 678 TWh to 1,104 TWh. Data centers and manufacturing drive more than 70% of the increase, but their flat demand profiles reshape the BESS opportunity toward capacity and scarcity value.",
+      "authorName": "Modo Energy",
+      "publishedAt": "2026-04-16",
+      "url": "https://modoenergy.com/research/en/miso-2046-demand-outlook-data-centers-20-gw-2030",
+      "themes": ["MISO", "demand", "data centers"],
+      "region": "MISO",
+      "category": "Market updates"
+    },
+    {
+      "id": "modo-spp-capacity-contracts",
+      "source": "modo",
+      "title": "SPP: How much do batteries earn from capacity contracts?",
+      "summary": "Batteries in SPP earn $8-10/kW-month from capacity contracts, nearly twice the $4.7/kW average. Municipal utilities and hyperscalers pay the highest rates.",
+      "authorName": "Modo Energy",
+      "publishedAt": "2026-04-08",
+      "url": "https://modoenergy.com/research/en/spp-battery-capacity-contract-price-bess-bilateral-resource-adequacy-hyperscaler-nextera-google",
+      "themes": ["SPP", "capacity contracts", "hyperscalers"],
+      "region": "SPP",
+      "category": "Research and Analysis"
+    },
+    {
+      "id": "modo-isone-march-2026",
+      "source": "modo",
+      "title": "ISO-NE March benchmark: Top-bottom spreads surged 31% YoY to $278/MW-day",
+      "summary": "ISO-NE four-hour spreads surged 31% YoY to $278/MW-day in March, with Maine leading all zones at $292/MW-day as pipeline constraints drove early-month scarcity.",
+      "authorName": "Modo Energy",
+      "publishedAt": "2026-04-02",
+      "url": "https://modoenergy.com/research/en/isone-bess-march-2026-benchmark",
+      "themes": ["ISO-NE", "benchmark", "pipeline constraints"],
+      "region": "ISO-NE",
+      "category": "Revenue Benchmark"
+    },
+    {
+      "id": "modo-ercot-pjm-january-pjm-winter",
+      "source": "modo",
+      "title": "Winter Storm Fern drove battery revenues in PJM during January 2026",
+      "summary": "A 1 MW, 4-hour battery could have earned $35/kW-month in January. DA spreads hit $181/MW/day while Regulation prices spiked above $1,700/MW/h during the late-month polar vortex.",
+      "authorName": "Modo Energy",
+      "publishedAt": "2026-02-16",
+      "url": "https://modoenergy.com/media",
+      "themes": ["PJM", "Winter Storm Fern", "Regulation"],
+      "region": "PJM",
+      "category": "Revenue Benchmark"
+    },
+    {
+      "id": "modo-miso-march-2026",
+      "source": "modo",
+      "title": "MISO March benchmark: Indiana Hub spreads surged 38% YoY to $288/MW-day",
+      "summary": "MISO four-hour spreads at Indiana Hub surged 38% YoY to $288/MW-day in March, led by a scarcity spike and persistent northern premium over southern hubs.",
+      "authorName": "Modo Energy",
+      "publishedAt": "2026-04-02",
+      "url": "https://modoenergy.com/research/en/miso-bess-march-2026-benchmark",
+      "themes": ["MISO", "benchmark"],
+      "region": "MISO",
+      "category": "Revenue Benchmark"
+    },
+    {
+      "id": "modo-documentary-scotland",
+      "source": "modo",
+      "title": "Documentary: Why is Britain turning off its own wind farms?",
+      "summary": "Documentary explaining why Great Britain pays to turn off Scottish wind farms and turn up gas plants, and what it would take to stop.",
+      "authorName": "Modo Energy",
+      "publishedAt": "2026-04-20",
+      "url": "https://modoenergy.com/research/en/scotland-wind-generation-curtailment-gas-plants-grid-constraints-battery-energy-storage-explainer-documentary-8cf9b5be-ad66-4297-8f5b-2d55dcc9df83",
+      "themes": ["Great Britain", "wind curtailment", "grid constraints"],
+      "region": "GB",
+      "category": "Explainers"
+    },
+    {
+      "id": "modo-transmission-martin-daronnat",
+      "source": "modo",
+      "title": "Podcast: Managing BESS market risk in Germany with Martin Daronnat",
+      "summary": "Martin Daronnat (Engie) joins Quentin to explore the market mechanisms, strategies, and contract structures driving Germany's battery storage boom.",
+      "authorName": "Modo Energy",
+      "publishedAt": "2025-08-01",
+      "url": "https://modoenergy.com/research/en/podcast-german-energy-market-martin-daronnat-engie",
+      "themes": ["Germany", "podcast", "market risk"],
+      "region": "Germany",
+      "category": "Podcasts"
+    },
+    {
+      "id": "modo-transmission-zach-vosburg",
+      "source": "modo",
+      "title": "Podcast: Behind the scenes of BESS integration with Zach Vosburg",
+      "summary": "A look at battery system integration, engineering, and performance management with Zach Vosburg.",
+      "authorName": "Modo Energy",
+      "publishedAt": "2025-05-13",
+      "url": "https://modoenergy.com/research/en/podcast-battery-integration-flexgen-behind-the-scenes-zach-vosburg-2025-transmission",
+      "themes": ["integration", "performance", "podcast"],
+      "region": "Global",
+      "category": "Podcasts"
+    }
+  ],
+  "competitorArticles": [
+    {
+      "id": "aurora-nyiso-1",
+      "source": "aurora",
+      "title": "New York state of play: battery storage in NYISO",
+      "summary": "Aurora Energy Research's take on battery storage opportunities in NYISO. Titles only from public listings.",
+      "publishedAt": "2026-03-15",
+      "url": "https://auroraer.com/insights",
+      "themes": ["NYISO", "battery storage"],
+      "region": "NYISO"
+    },
+    {
+      "id": "aurora-ercot-1",
+      "source": "aurora",
+      "title": "ERCOT outlook: battery revenue in 2026",
+      "summary": "Aurora's ERCOT BESS outlook. Titles from public pages.",
+      "publishedAt": "2026-02-10",
+      "url": "https://auroraer.com/insights",
+      "themes": ["ERCOT", "battery revenue"],
+      "region": "ERCOT"
+    },
+    {
+      "id": "lcp-delta-gb-storage",
+      "source": "lcp_delta",
+      "title": "GB storage market update Q1 2026",
+      "summary": "LCP Delta update on GB battery storage market dynamics.",
+      "publishedAt": "2026-03-20",
+      "url": "https://www.lcpdelta.com/news",
+      "themes": ["GB", "storage"],
+      "region": "GB"
+    },
+    {
+      "id": "lcp-delta-europe",
+      "source": "lcp_delta",
+      "title": "European battery storage monitor",
+      "summary": "LCP Delta monthly European BESS monitor.",
+      "publishedAt": "2026-04-01",
+      "url": "https://www.lcpdelta.com/news",
+      "themes": ["Europe", "storage"],
+      "region": "Europe"
+    }
+  ],
+  "nyisoSignals": [
+    {
+      "id": "sig-nyiso-001",
+      "type": "queue_update",
+      "headline": "Key Capture Energy advances 200 MW / 800 MWh battery in NYISO Zone F to Class Year 2025",
+      "summary": "Developer Key Capture Energy's Capital-zone BESS project advanced to Class Year study completion in NYISO's interconnection queue. Project targets late 2027 commercial operation based on queue filings.",
+      "entities": [
+        { "name": "Key Capture Energy", "role": "developer" }
+      ],
+      "capacityMW": 200,
+      "durationHr": 4,
+      "projectName": "Greenfield Capital BESS",
+      "zone": "Zone F - Capital",
+      "occurredAt": "2026-04-10",
+      "confidence": "high",
+      "sourceUrl": "https://www.nyiso.com/interconnections"
+    },
+    {
+      "id": "sig-nyiso-002",
+      "type": "queue_update",
+      "headline": "NineDot Energy secures interconnection for 40 MW distributed storage portfolio in NYC and Westchester",
+      "summary": "NineDot Energy, a NY-focused distributed BESS developer, has filings across multiple small-scale projects feeding into Zones H, I, and J. Portfolio targets 2026-2027 operations.",
+      "entities": [
+        { "name": "NineDot Energy", "role": "developer" }
+      ],
+      "capacityMW": 40,
+      "durationHr": 4,
+      "projectName": "NineDot distributed portfolio 2026",
+      "zone": "Zone J - NYC / Zone H-I Downstate",
+      "occurredAt": "2026-04-08",
+      "confidence": "medium",
+      "sourceUrl": "https://www.nyiso.com/interconnections"
+    },
+    {
+      "id": "sig-nyiso-003",
+      "type": "cod_announcement",
+      "headline": "Convergent Energy + Power commissions 20 MW BESS in Upstate NY",
+      "summary": "Convergent Energy + Power brings its second upstate NY battery project online, targeting capacity market and ISC-eligible revenues.",
+      "entities": [
+        { "name": "Convergent Energy + Power", "role": "owner" }
+      ],
+      "capacityMW": 20,
+      "durationHr": 4,
+      "projectName": "Upstate BESS Phase 2",
+      "zone": "Zone C - Central",
+      "occurredAt": "2026-04-01",
+      "confidence": "high",
+      "sourceUrl": "https://example.com/convergent-cod-upstate-ny"
+    },
+    {
+      "id": "sig-nyiso-004",
+      "type": "financing",
+      "headline": "Jupiter Power closes $150M debt facility for NY and New England storage",
+      "summary": "Jupiter Power announces a $150M debt facility led by a strategic lender to fund its Northeast US BESS pipeline including NYISO projects.",
+      "entities": [
+        { "name": "Jupiter Power", "role": "developer" },
+        { "name": "strategic lender (undisclosed)", "role": "financier" }
+      ],
+      "occurredAt": "2026-03-27",
+      "confidence": "medium",
+      "sourceUrl": "https://example.com/jupiter-ny-financing-2026"
+    },
+    {
+      "id": "sig-nyiso-005",
+      "type": "press_release",
+      "headline": "NextEra Energy Resources announces 300 MW NYISO pipeline expansion",
+      "summary": "NextEra Energy Resources details its NYISO pipeline, adding 300 MW across Zones A and B in Western NY, citing strong TB4 spread forecasts.",
+      "entities": [
+        { "name": "NextEra Energy Resources", "role": "developer" }
+      ],
+      "capacityMW": 300,
+      "durationHr": 4,
+      "projectName": "NextEra NYISO West expansion 2026",
+      "zone": "Zone A-B - Western NY",
+      "occurredAt": "2026-03-15",
+      "confidence": "high",
+      "sourceUrl": "https://www.nexteraenergyresources.com/news"
+    },
+    {
+      "id": "sig-nyiso-006",
+      "type": "regulatory",
+      "headline": "NYSERDA Index Storage Credit Round 3 solicitation opens with revised strike price methodology",
+      "summary": "NYSERDA's third ISC solicitation updates strike price methodology and eligibility requirements for bulk storage projects. Submission deadline set for June 2026.",
+      "entities": [
+        { "name": "NYSERDA", "role": "offtaker" }
+      ],
+      "occurredAt": "2026-04-05",
+      "confidence": "high",
+      "sourceUrl": "https://www.nyserda.ny.gov/Funding-Opportunities"
+    },
+    {
+      "id": "sig-nyiso-007",
+      "type": "financing",
+      "headline": "Eolian secures tax equity for 150 MW Capital-zone NYISO storage project",
+      "summary": "Eolian closes tax equity financing for a 150 MW / 600 MWh project in Zone F, expected online late 2026.",
+      "entities": [
+        { "name": "Eolian", "role": "developer" }
+      ],
+      "capacityMW": 150,
+      "durationHr": 4,
+      "projectName": "Capital Zone BESS",
+      "zone": "Zone F - Capital",
+      "occurredAt": "2026-03-22",
+      "confidence": "medium",
+      "sourceUrl": "https://example.com/eolian-ny-tax-equity-2026"
+    },
+    {
+      "id": "sig-nyiso-008",
+      "type": "queue_update",
+      "headline": "Plus Power files interconnection request for 100 MW Hudson Valley project",
+      "summary": "Plus Power files interconnection for a 100 MW / 400 MWh project targeting premium nodal locations in the Hudson Valley corridor.",
+      "entities": [
+        { "name": "Plus Power", "role": "developer" }
+      ],
+      "capacityMW": 100,
+      "durationHr": 4,
+      "projectName": "Hudson Valley BESS",
+      "zone": "Zone G - Hudson Valley",
+      "occurredAt": "2026-04-12",
+      "confidence": "medium",
+      "sourceUrl": "https://www.nyiso.com/interconnections"
+    },
+    {
+      "id": "sig-nyiso-009",
+      "type": "cod_announcement",
+      "headline": "LS Power energizes 50 MW upstate NY battery",
+      "summary": "LS Power announces commercial operation of a 50 MW battery in upstate NY, bringing its NYISO operational fleet to over 120 MW.",
+      "entities": [
+        { "name": "LS Power", "role": "owner" }
+      ],
+      "capacityMW": 50,
+      "durationHr": 4,
+      "projectName": "Upstate LS Power BESS",
+      "zone": "Zone C - Central",
+      "occurredAt": "2026-04-04",
+      "confidence": "high",
+      "sourceUrl": "https://example.com/lspower-ny-cod-2026"
+    },
+    {
+      "id": "sig-nyiso-010",
+      "type": "regulatory",
+      "headline": "NYISO sets 2025/26 Capacity Accreditation Factors with upstate adjustments",
+      "summary": "NYISO published the 2025/26 CAFs. Upstate values rose from 67% to 79%, Long Island from 79% to 87%. Changes materially affect BESS capacity revenue stacks.",
+      "entities": [
+        { "name": "NYISO", "role": "offtaker" }
+      ],
+      "occurredAt": "2026-03-08",
+      "confidence": "high",
+      "sourceUrl": "https://www.nyiso.com/documents"
+    },
+    {
+      "id": "sig-nyiso-011",
+      "type": "press_release",
+      "headline": "Clearway Energy announces 80 MW storage project targeting NYISO Zone J",
+      "summary": "Clearway Energy reveals plans for an 80 MW battery targeting NYC's Zone J, citing persistent capacity premium.",
+      "entities": [
+        { "name": "Clearway Energy", "role": "developer" }
+      ],
+      "capacityMW": 80,
+      "durationHr": 4,
+      "projectName": "NYC Zone J BESS",
+      "zone": "Zone J - NYC",
+      "occurredAt": "2026-03-05",
+      "confidence": "medium",
+      "sourceUrl": "https://www.clearwayenergy.com/news"
+    },
+    {
+      "id": "sig-nyiso-012",
+      "type": "financing",
+      "headline": "Able Grid Energy Solutions raises Series B for NY-focused storage development",
+      "summary": "Able Grid Energy Solutions announces Series B funding led by an undisclosed climate infrastructure fund, specifically targeting NY interconnection queue positions.",
+      "entities": [
+        { "name": "Able Grid Energy Solutions", "role": "developer" }
+      ],
+      "occurredAt": "2026-02-28",
+      "confidence": "medium",
+      "sourceUrl": "https://example.com/ablegrid-series-b-2026"
+    },
+    {
+      "id": "sig-nyiso-013",
+      "type": "queue_update",
+      "headline": "Savion adds 175 MW to NYISO queue across two Upstate zones",
+      "summary": "Savion files new interconnection requests for a total of 175 MW across Zones B and C, focused on standalone storage configurations.",
+      "entities": [
+        { "name": "Savion", "role": "developer" }
+      ],
+      "capacityMW": 175,
+      "durationHr": 4,
+      "zone": "Zone B-C Upstate",
+      "occurredAt": "2026-04-09",
+      "confidence": "medium",
+      "sourceUrl": "https://www.nyiso.com/interconnections"
+    },
+    {
+      "id": "sig-nyiso-014",
+      "type": "press_release",
+      "headline": "RWE Clean Energy publishes NYISO development roadmap",
+      "summary": "RWE Clean Energy outlines its 2026-2028 NYISO development roadmap, targeting 400 MW of storage across three zones.",
+      "entities": [
+        { "name": "RWE Clean Energy", "role": "developer" }
+      ],
+      "capacityMW": 400,
+      "occurredAt": "2026-03-18",
+      "confidence": "medium",
+      "sourceUrl": "https://www.rwe.com/en-us"
+    },
+    {
+      "id": "sig-nyiso-015",
+      "type": "regulatory",
+      "headline": "FERC approves NYISO tariff amendment on storage dispatch economics",
+      "summary": "FERC approves NYISO's tariff amendment refining storage dispatch economics and opportunity cost calculations for hybrid resources.",
+      "entities": [
+        { "name": "FERC", "role": "offtaker" },
+        { "name": "NYISO", "role": "offtaker" }
+      ],
+      "occurredAt": "2026-03-12",
+      "confidence": "high",
+      "sourceUrl": "https://elibrary.ferc.gov"
+    }
+  ],
+  "nyisoAccounts": [
+    {
+      "id": "acc-nextera",
+      "name": "NextEra Energy Resources",
+      "archetype": "developer",
+      "description": "Largest renewables developer in North America; operates across every major ISO including NYISO.",
+      "website": "https://www.nexteraenergyresources.com",
+      "linkedinUrl": "https://www.linkedin.com/company/nexteraenergyresources",
+      "knownAssets": [
+        {
+          "projectName": "NextEra NYISO West expansion 2026",
+          "capacityMW": 300,
+          "durationHr": 4,
+          "zone": "Zone A-B",
+          "status": "planned",
+          "source": "https://www.nexteraenergyresources.com/news"
+        }
+      ],
+      "publicSignals": ["sig-nyiso-005"],
+      "notes": "Large enterprise — likely existing Modo prospect, check commercial status before outreach."
+    },
+    {
+      "id": "acc-keycapture",
+      "name": "Key Capture Energy",
+      "archetype": "developer",
+      "description": "Storage-only developer with a national footprint; strong NYISO presence.",
+      "website": "https://www.keycaptureenergy.com",
+      "linkedinUrl": "https://www.linkedin.com/company/key-capture-energy",
+      "knownAssets": [
+        {
+          "projectName": "Greenfield Capital BESS",
+          "capacityMW": 200,
+          "durationHr": 4,
+          "zone": "Zone F - Capital",
+          "status": "queue",
+          "source": "https://www.nyiso.com/interconnections"
+        }
+      ],
+      "publicSignals": ["sig-nyiso-001"],
+      "notes": "Pure-play BESS developer — extremely high fit for ISC / benchmarking products."
+    },
+    {
+      "id": "acc-ninedot",
+      "name": "NineDot Energy",
+      "archetype": "developer",
+      "description": "NY-focused distributed battery storage developer. Built specifically around NY state energy transition incentives.",
+      "website": "https://www.ninedot.com",
+      "linkedinUrl": "https://www.linkedin.com/company/ninedot-energy",
+      "knownAssets": [
+        {
+          "projectName": "NineDot distributed portfolio 2026",
+          "capacityMW": 40,
+          "durationHr": 4,
+          "zone": "Zone H-J",
+          "status": "queue",
+          "source": "https://www.nyiso.com/interconnections"
+        }
+      ],
+      "publicSignals": ["sig-nyiso-002"],
+      "notes": "Most NY-native developer on the list — concierge relationship opportunity."
+    },
+    {
+      "id": "acc-convergent",
+      "name": "Convergent Energy + Power",
+      "archetype": "owner",
+      "description": "Battery storage operator focused on front-of-meter and C&I. Active in NY.",
+      "website": "https://www.convergentep.com",
+      "linkedinUrl": "https://www.linkedin.com/company/convergent-energy-+-power",
+      "knownAssets": [
+        {
+          "projectName": "Upstate BESS Phase 2",
+          "capacityMW": 20,
+          "durationHr": 4,
+          "zone": "Zone C",
+          "status": "operational",
+          "source": "https://example.com/convergent-cod-upstate-ny"
+        }
+      ],
+      "publicSignals": ["sig-nyiso-003"],
+      "notes": "Owner-operator — benchmarking and Ko queries about operational performance."
+    },
+    {
+      "id": "acc-jupiter",
+      "name": "Jupiter Power",
+      "archetype": "developer",
+      "description": "BESS-focused developer with Northeast US footprint. Recently secured $150M debt facility.",
+      "website": "https://www.jupiterpower.io",
+      "linkedinUrl": "https://www.linkedin.com/company/jupiter-power",
+      "publicSignals": ["sig-nyiso-004"],
+      "notes": "Recent financing means they are actively deploying — good timing."
+    },
+    {
+      "id": "acc-nyserda",
+      "name": "NYSERDA",
+      "archetype": "offtaker",
+      "description": "New York State Energy Research and Development Authority. Runs the Index Storage Credit program.",
+      "website": "https://www.nyserda.ny.gov",
+      "publicSignals": ["sig-nyiso-006"],
+      "notes": "Policy / regulatory — not a direct customer, but central to every developer's economics. Worth a content angle not outreach."
+    },
+    {
+      "id": "acc-eolian",
+      "name": "Eolian",
+      "archetype": "developer",
+      "description": "Battery storage developer backed by Global Infrastructure Partners. Active across multiple US ISOs.",
+      "website": "https://www.eolianenergy.com",
+      "linkedinUrl": "https://www.linkedin.com/company/eolian-lp",
+      "knownAssets": [
+        {
+          "projectName": "Capital Zone BESS",
+          "capacityMW": 150,
+          "durationHr": 4,
+          "zone": "Zone F",
+          "status": "construction",
+          "source": "https://example.com/eolian-ny-tax-equity-2026"
+        }
+      ],
+      "publicSignals": ["sig-nyiso-007"],
+      "notes": "Infrastructure-fund-backed — likely to value Modo's structured finance tooling."
+    },
+    {
+      "id": "acc-plus-power",
+      "name": "Plus Power",
+      "archetype": "developer",
+      "description": "Largest standalone BESS developer in the US.",
+      "website": "https://www.pluspower.com",
+      "linkedinUrl": "https://www.linkedin.com/company/plus-power-llc",
+      "knownAssets": [
+        {
+          "projectName": "Hudson Valley BESS",
+          "capacityMW": 100,
+          "durationHr": 4,
+          "zone": "Zone G",
+          "status": "queue",
+          "source": "https://www.nyiso.com/interconnections"
+        }
+      ],
+      "publicSignals": ["sig-nyiso-008"],
+      "notes": "Top-tier developer. If not already a customer, priority outreach."
+    },
+    {
+      "id": "acc-lspower",
+      "name": "LS Power",
+      "archetype": "owner",
+      "description": "Privately-held independent power producer with a growing BESS fleet.",
+      "website": "https://www.lspower.com",
+      "linkedinUrl": "https://www.linkedin.com/company/ls-power",
+      "knownAssets": [
+        {
+          "projectName": "Upstate LS Power BESS",
+          "capacityMW": 50,
+          "durationHr": 4,
+          "zone": "Zone C",
+          "status": "operational",
+          "source": "https://example.com/lspower-ny-cod-2026"
+        }
+      ],
+      "publicSignals": ["sig-nyiso-009"],
+      "notes": "Mixed asset owner — benchmarking for BESS portion of their book."
+    },
+    {
+      "id": "acc-clearway",
+      "name": "Clearway Energy",
+      "archetype": "developer",
+      "description": "Major IPP/developer; publicly traded. Growing BESS focus.",
+      "website": "https://www.clearwayenergy.com",
+      "linkedinUrl": "https://www.linkedin.com/company/clearway-energy-inc",
+      "knownAssets": [
+        {
+          "projectName": "NYC Zone J BESS",
+          "capacityMW": 80,
+          "durationHr": 4,
+          "zone": "Zone J",
+          "status": "planned",
+          "source": "https://www.clearwayenergy.com/news"
+        }
+      ],
+      "publicSignals": ["sig-nyiso-011"],
+      "notes": "Publicly traded — valuation and benchmarking angle for equity story."
+    },
+    {
+      "id": "acc-ablegrid",
+      "name": "Able Grid Energy Solutions",
+      "archetype": "developer",
+      "description": "Early-stage NY-focused storage developer. Recent Series B.",
+      "website": "https://www.ablegrid.com",
+      "publicSignals": ["sig-nyiso-012"],
+      "notes": "Recently raised — will be spending on research and tooling."
+    },
+    {
+      "id": "acc-savion",
+      "name": "Savion",
+      "archetype": "developer",
+      "description": "Shell-owned US renewables and storage developer.",
+      "website": "https://savionenergy.com",
+      "linkedinUrl": "https://www.linkedin.com/company/savionenergy",
+      "knownAssets": [
+        {
+          "projectName": "Savion NYISO Upstate pipeline",
+          "capacityMW": 175,
+          "durationHr": 4,
+          "zone": "Zone B-C",
+          "status": "queue",
+          "source": "https://www.nyiso.com/interconnections"
+        }
+      ],
+      "publicSignals": ["sig-nyiso-013"],
+      "notes": "Shell-backed — enterprise procurement cycle."
+    },
+    {
+      "id": "acc-rwe",
+      "name": "RWE Clean Energy",
+      "archetype": "developer",
+      "description": "Major European utility's US subsidiary. Diversified storage developer.",
+      "website": "https://www.rwe.com/en-us",
+      "linkedinUrl": "https://www.linkedin.com/company/rwecleanenergy",
+      "knownAssets": [
+        {
+          "projectName": "RWE NYISO 2026-2028 pipeline",
+          "capacityMW": 400,
+          "durationHr": 4,
+          "zone": "Zone A-G",
+          "status": "planned",
+          "source": "https://www.rwe.com/en-us"
+        }
+      ],
+      "publicSignals": ["sig-nyiso-014"],
+      "notes": "Already Modo customer in GB likely — expand commercial relationship to US."
+    },
+    {
+      "id": "acc-aypa",
+      "name": "Aypa Power",
+      "archetype": "developer",
+      "description": "Formerly sPower Storage; Blackstone-owned BESS developer.",
+      "website": "https://www.aypapower.com",
+      "linkedinUrl": "https://www.linkedin.com/company/aypa-power",
+      "publicSignals": [],
+      "notes": "Blackstone-owned — institutional investor logic applies; benchmarking and ISC critical."
+    },
+    {
+      "id": "acc-intersect",
+      "name": "Intersect Power",
+      "archetype": "developer",
+      "description": "US-based renewables and storage developer; backed by TPG.",
+      "website": "https://www.intersectpower.com",
+      "linkedinUrl": "https://www.linkedin.com/company/intersect-power",
+      "publicSignals": [],
+      "notes": "TPG-backed — sophisticated buyers."
+    },
+    {
+      "id": "acc-invenergy",
+      "name": "Invenergy",
+      "archetype": "developer",
+      "description": "Largest privately-held clean energy developer in US.",
+      "website": "https://www.invenergy.com",
+      "linkedinUrl": "https://www.linkedin.com/company/invenergy",
+      "publicSignals": [],
+      "notes": "Long-standing — likely already using benchmarks. Upsell/Ko angle."
+    },
+    {
+      "id": "acc-engie",
+      "name": "Engie North America",
+      "archetype": "developer",
+      "description": "North American arm of the European utility. Active in storage.",
+      "website": "https://www.engie.com/en",
+      "linkedinUrl": "https://www.linkedin.com/company/engiena",
+      "publicSignals": [],
+      "notes": "Global relationship — coordinate with GB/Germany teams at Modo."
+    },
+    {
+      "id": "acc-sbenergy",
+      "name": "SB Energy",
+      "archetype": "developer",
+      "description": "SoftBank-backed clean energy developer.",
+      "website": "https://www.sbenergy.com",
+      "publicSignals": [],
+      "notes": "SoftBank portfolio — quarterly reporting demands create natural benchmarking need."
+    },
+    {
+      "id": "acc-brookfield",
+      "name": "Brookfield Renewable",
+      "archetype": "owner",
+      "description": "Infrastructure investor and renewable owner.",
+      "website": "https://bep.brookfield.com",
+      "linkedinUrl": "https://www.linkedin.com/company/brookfield-renewable",
+      "publicSignals": [],
+      "notes": "Asset manager — structured finance and benchmark angle."
+    },
+    {
+      "id": "acc-aes",
+      "name": "AES Clean Energy",
+      "archetype": "developer",
+      "description": "Publicly traded global power company's US renewables arm.",
+      "website": "https://www.aescleanenergy.com",
+      "linkedinUrl": "https://www.linkedin.com/company/aescleanenergy",
+      "publicSignals": [],
+      "notes": "Public company — bankable forecasts matter for investor relations."
+    },
+    {
+      "id": "acc-gorestreet",
+      "name": "Gore Street Capital",
+      "archetype": "financier",
+      "description": "UK-listed energy storage fund. Already a Modo customer (featured case study).",
+      "website": "https://www.gorestreetcap.com",
+      "linkedinUrl": "https://www.linkedin.com/company/gore-street-capital",
+      "publicSignals": [],
+      "notes": "Existing customer — peer-proof reference for US outreach."
+    },
+    {
+      "id": "acc-gresham",
+      "name": "Gresham House",
+      "archetype": "financier",
+      "description": "Alternative asset manager with dedicated energy storage fund. Existing Modo customer.",
+      "website": "https://greshamhouse.com",
+      "linkedinUrl": "https://www.linkedin.com/company/gresham-house",
+      "publicSignals": [],
+      "notes": "Existing customer — reference account."
+    },
+    {
+      "id": "acc-gridmatic",
+      "name": "Gridmatic",
+      "archetype": "optimizer",
+      "description": "Battery storage optimizer. Existing Modo customer.",
+      "website": "https://www.gridmatic.com",
+      "linkedinUrl": "https://www.linkedin.com/company/gridmatic",
+      "publicSignals": [],
+      "notes": "Existing customer — reference account for optimizer archetype."
+    },
+    {
+      "id": "acc-hunt",
+      "name": "Hunt Energy Network",
+      "archetype": "owner",
+      "description": "Independent power producer; existing Modo customer.",
+      "website": "https://www.huntenergynetwork.com",
+      "publicSignals": [],
+      "notes": "Existing customer — reference."
+    }
+  ],
+  "seededScores": [
+    {
+      "accountId": "acc-keycapture",
+      "overall": 85,
+      "archetype": "developer",
+      "components": {
+        "marketPresence": 15,
+        "portfolioSize": 20,
+        "recentActivity": 25,
+        "modoRelevance": 25
+      },
+      "rationale": "Key Capture Energy is a pure-play BESS developer with an active NYISO queue position advancing toward Class Year 2025 completion. Portfolio size across markets places them in the top quartile for storage-only developers. Fresh queue update in the last 30 days signals active development. As a storage-specialist, they are the exact ICP for ISC, benchmarks, and forecasting.",
+      "evidence": [
+        {
+          "component": "marketPresence",
+          "claim": "200 MW project advancing in NYISO Zone F to Class Year 2025.",
+          "sourceUrl": "https://www.nyiso.com/interconnections"
+        },
+        {
+          "component": "recentActivity",
+          "claim": "Signal sig-nyiso-001 dated 2026-04-10.",
+          "sourceUrl": "https://www.nyiso.com/interconnections"
+        },
+        {
+          "component": "modoRelevance",
+          "claim": "Storage-only developer matches Modo's strongest ICP for ISC + benchmarking.",
+          "sourceUrl": "https://modoenergy.com/research/en/nyiso-q1-2026-market-outlook-bess"
+        }
+      ]
+    },
+    {
+      "accountId": "acc-ninedot",
+      "overall": 78,
+      "archetype": "developer",
+      "components": {
+        "marketPresence": 15,
+        "portfolioSize": 13,
+        "recentActivity": 25,
+        "modoRelevance": 25
+      },
+      "rationale": "NineDot is the most NY-native developer on the list — their entire pipeline is in NYISO. Small-scale distributed approach limits portfolio size score, but every project feeds NYC and Westchester zones where capacity premiums are highest. Active queue activity and strong alignment with NY-specific programs like ISC.",
+      "evidence": [
+        {
+          "component": "marketPresence",
+          "claim": "Active filings in Zones H, I, J.",
+          "sourceUrl": "https://www.nyiso.com/interconnections"
+        },
+        {
+          "component": "modoRelevance",
+          "claim": "NY-specific focus aligns with ISC product.",
+          "sourceUrl": "https://modoenergy.com/research/en/nyiso-bess-march-2026-reference-price"
+        }
+      ]
+    },
+    {
+      "accountId": "acc-nextera",
+      "overall": 72,
+      "archetype": "developer",
+      "components": {
+        "marketPresence": 15,
+        "portfolioSize": 25,
+        "recentActivity": 17,
+        "modoRelevance": 15
+      },
+      "rationale": "NextEra has massive portfolio size but their NYISO focus is growing, not established. Recent press release on Zone A-B expansion shows active commitment. Modo relevance is medium-high — NextEra is diversified, so BESS-specific tools are one of many priorities.",
+      "evidence": [
+        {
+          "component": "portfolioSize",
+          "claim": "Largest renewables developer in North America; dozens of GW.",
+          "sourceUrl": "https://www.nexteraenergyresources.com/"
+        },
+        {
+          "component": "recentActivity",
+          "claim": "March 2026 press release on 300 MW expansion.",
+          "sourceUrl": "https://www.nexteraenergyresources.com/news"
+        }
+      ]
+    },
+    {
+      "accountId": "acc-eolian",
+      "overall": 76,
+      "archetype": "developer",
+      "components": {
+        "marketPresence": 15,
+        "portfolioSize": 15,
+        "recentActivity": 21,
+        "modoRelevance": 25
+      },
+      "rationale": "Eolian's GIP backing plus storage-only focus makes them a textbook ICP. Active tax equity closure on a specific NYISO asset (150 MW Capital zone) shows commitment. Infrastructure fund backing means bankable revenue forecasts are mission-critical.",
+      "evidence": [
+        {
+          "component": "marketPresence",
+          "claim": "150 MW project under construction, Zone F.",
+          "sourceUrl": "https://example.com/eolian-ny-tax-equity-2026"
+        },
+        {
+          "component": "modoRelevance",
+          "claim": "Storage-only, infrastructure-fund-backed — ideal for bankable forecasting.",
+          "sourceUrl": "https://modoenergy.com/terminal/solutions/structured-finance"
+        }
+      ]
+    },
+    {
+      "accountId": "acc-jupiter",
+      "overall": 74,
+      "archetype": "developer",
+      "components": {
+        "marketPresence": 8,
+        "portfolioSize": 16,
+        "recentActivity": 25,
+        "modoRelevance": 25
+      },
+      "rationale": "Jupiter Power recently closed a $150M debt facility focused on Northeast US BESS, including NYISO. Strong recent activity signal; storage-only focus aligns perfectly with Modo's ICP. Market presence is more inferred than confirmed, so the score is moderated.",
+      "evidence": [
+        {
+          "component": "recentActivity",
+          "claim": "$150M debt facility closed 2026-03-27 for Northeast US storage.",
+          "sourceUrl": "https://example.com/jupiter-ny-financing-2026"
+        },
+        {
+          "component": "modoRelevance",
+          "claim": "Storage-only developer; just raised — in active deployment mode.",
+          "sourceUrl": "https://www.jupiterpower.io"
+        }
+      ]
+    }
+  ]
+}

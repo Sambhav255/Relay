@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Relay — Design System</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --bg:         #FFFFFF;
+    --bg-soft:    #FAFBFC;
+    --text:       #0A0A0F;
+    --text-sec:   #5F6472;
+    --text-muted: #8A90A0;
+    --border:     #E8EAF0;
+    --border-med: #D0D4DC;
+    --green:      #1FAB62;
+    --green-dark: #168449;
+    --green-soft: #E8F8EF;
+    --red:        #D94E4E;
+    --amber:      #E8A23B;
+
+    --radius-card: 6px;
+    --radius-pill: 4px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: 'ss01';
+  }
+  .mono {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-feature-settings: 'tnum' 1, 'calt' 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .overline {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 500;
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+  }
+  @keyframes pulse-dot {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(31, 171, 98, 0.5); }
+    50%      { box-shadow: 0 0 0 6px rgba(31, 171, 98, 0); }
+  }
+  ::selection { background: var(--green-soft); color: var(--green-dark); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+/* ---------- Lucide-style inline icons (12–14px, 1.5 stroke) ---------- */
+const Icon = ({ d, size = 14, stroke = 'currentColor', strokeWidth = 1.5, fill = 'none', children }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke={stroke} strokeWidth={strokeWidth}
+       strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, display: 'block' }}>
+    {children || <path d={d} />}
+  </svg>
+);
+const IconExternalLink = (p) => (
+  <Icon {...p}><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></Icon>
+);
+const IconRefresh = (p) => (
+  <Icon {...p}><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16" /><path d="M3 21v-5h5" /></Icon>
+);
+const IconSearch = (p) => (
+  <Icon {...p}><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></Icon>
+);
+const IconChevronDown = (p) => (
+  <Icon {...p}><path d="m6 9 6 6 6-6" /></Icon>
+);
+const IconArrowUp = (p) => (
+  <Icon {...p}><path d="M12 19V5" /><path d="m5 12 7-7 7 7" /></Icon>
+);
+const IconArrowDown = (p) => (
+  <Icon {...p}><path d="M12 5v14" /><path d="m19 12-7 7-7-7" /></Icon>
+);
+const IconCheck = (p) => (
+  <Icon {...p}><path d="M20 6 9 17l-5-5" /></Icon>
+);
+const IconAlert = (p) => (
+  <Icon {...p}><path d="M10.3 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" /><path d="M12 9v4" /><path d="M12 17h.01" /></Icon>
+);
+const IconSliders = (p) => (
+  <Icon {...p}><line x1="4" y1="21" x2="4" y2="14" /><line x1="4" y1="10" x2="4" y2="3" /><line x1="12" y1="21" x2="12" y2="12" /><line x1="12" y1="8" x2="12" y2="3" /><line x1="20" y1="21" x2="20" y2="16" /><line x1="20" y1="12" x2="20" y2="3" /><line x1="1" y1="14" x2="7" y2="14" /><line x1="9" y1="8" x2="15" y2="8" /><line x1="17" y1="16" x2="23" y2="16" /></Icon>
+);
+
+/* ---------- Relay logomark (20px green square with white notch) ---------- */
+const RelayMark = ({ size = 20 }) => (
+  <svg width={size} height={size} viewBox="0 0 20 20" fill="none" style={{ flexShrink: 0, display: 'block' }}>
+    <rect width="20" height="20" rx="3" fill="#1FAB62" />
+    <rect x="11" y="4" width="5" height="2" fill="#FFFFFF" />
+    <rect x="11" y="4" width="2" height="5" fill="#FFFFFF" />
+  </svg>
+);
+
+/* ============================================================
+   SHARED PRIMITIVES (exported to globals for reuse)
+   ============================================================ */
+
+const Overline = ({ children, style }) => (
+  <div className="overline" style={style}>{children}</div>
+);
+
+const Card = ({ title, meta, children, padding = 28, style }) => (
+  <section style={{
+    background: 'var(--bg)',
+    border: '1px solid var(--border)',
+    borderRadius: 'var(--radius-card)',
+    ...style,
+  }}>
+    {(title || meta) && (
+      <header style={{
+        display: 'flex', alignItems: 'baseline', justifyContent: 'space-between',
+        padding: `${padding - 8}px ${padding}px`,
+        borderBottom: '1px solid var(--border)',
+        gap: 16,
+      }}>
+        <div>
+          <Overline>{title}</Overline>
+        </div>
+        {meta && <div className="mono" style={{ fontSize: 11, color: 'var(--text-muted)' }}>{meta}</div>}
+      </header>
+    )}
+    <div style={{ padding }}>
+      {children}
+    </div>
+  </section>
+);
+
+/* ============================================================
+   1. TOP NAVIGATION
+   ============================================================ */
+function TopNav() {
+  const [active, setActive] = useState('Market Pulse');
+  const [refreshing, setRefreshing] = useState(false);
+  const [lastRefresh, setLastRefresh] = useState(4);
+  const tabs = ['Market Pulse', 'Account Radar', 'Launch Playbook'];
+
+  useEffect(() => {
+    const id = setInterval(() => setLastRefresh(n => n + 1), 60000);
+    return () => clearInterval(id);
+  }, []);
+
+  const doRefresh = () => {
+    setRefreshing(true);
+    setTimeout(() => { setRefreshing(false); setLastRefresh(0); }, 900);
+  };
+
+  return (
+    <nav style={{
+      position: 'sticky', top: 0, zIndex: 50,
+      background: 'rgba(255,255,255,0.92)',
+      backdropFilter: 'saturate(140%) blur(8px)',
+      borderBottom: '1px solid var(--border)',
+    }}>
+      <div style={{
+        maxWidth: 1280, margin: '0 auto',
+        padding: '14px 32px',
+        display: 'flex', alignItems: 'center', gap: 32,
+      }}>
+        {/* Logo lockup */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <RelayMark size={20} />
+          <span style={{ fontWeight: 600, fontSize: 15, letterSpacing: '-0.01em' }}>Relay</span>
+          <span className="mono" style={{
+            fontSize: 10, color: 'var(--text-muted)', padding: '2px 6px',
+            border: '1px solid var(--border)', borderRadius: 3, marginLeft: 4,
+          }}>v0.4.1</span>
+        </div>
+
+        {/* Tabs */}
+        <div style={{ display: 'flex', gap: 2, marginLeft: 8 }}>
+          {tabs.map(t => {
+            const on = active === t;
+            return (
+              <button key={t} onClick={() => setActive(t)} style={{
+                background: 'transparent',
+                border: 'none',
+                padding: '8px 14px',
+                fontFamily: 'inherit',
+                fontSize: 13.5,
+                fontWeight: on ? 600 : 500,
+                color: on ? 'var(--text)' : 'var(--text-sec)',
+                cursor: 'pointer',
+                position: 'relative',
+                letterSpacing: '-0.005em',
+              }}>
+                {t}
+                {on && <span style={{
+                  position: 'absolute', left: 14, right: 14, bottom: -15, height: 2,
+                  background: 'var(--green)',
+                }} />}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Spacer */}
+        <div style={{ flex: 1 }} />
+
+        {/* Search */}
+        <div style={{
+          display: 'flex', alignItems: 'center', gap: 8,
+          padding: '6px 10px',
+          border: '1px solid var(--border)',
+          borderRadius: 'var(--radius-card)',
+          color: 'var(--text-muted)',
+          minWidth: 220,
+          background: 'var(--bg-soft)',
+        }}>
+          <IconSearch size={13} />
+          <span style={{ fontSize: 12.5 }}>Search accounts, assets…</span>
+          <span className="mono" style={{ marginLeft: 'auto', fontSize: 10, border: '1px solid var(--border)', padding: '1px 5px', borderRadius: 3, color: 'var(--text-muted)', background: 'var(--bg)' }}>⌘K</span>
+        </div>
+
+        {/* Timestamp */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span style={{
+            width: 7, height: 7, borderRadius: '50%',
+            background: 'var(--green)',
+            animation: 'pulse-dot 2s infinite',
+          }} />
+          <span className="mono" style={{ fontSize: 12, color: 'var(--text-sec)' }}>
+            Last refreshed: {lastRefresh} min ago
+          </span>
+        </div>
+
+        {/* Refresh */}
+        <button onClick={doRefresh} style={{
+          display: 'flex', alignItems: 'center', gap: 6,
+          background: 'var(--text)',
+          color: '#fff',
+          border: '1px solid var(--text)',
+          borderRadius: 'var(--radius-card)',
+          padding: '7px 12px',
+          fontFamily: 'inherit',
+          fontSize: 13,
+          fontWeight: 500,
+          cursor: 'pointer',
+        }}>
+          <span style={{ display: 'inline-flex', transition: 'transform .9s', transform: refreshing ? 'rotate(360deg)' : 'rotate(0)' }}>
+            <IconRefresh size={13} />
+          </span>
+          Refresh
+        </button>
+      </div>
+    </nav>
+  );
+}
+
+/* ============================================================
+   2. TYPOGRAPHY SPECIMEN
+   ============================================================ */
+function TypographySpecimen() {
+  return (
+    <Card title="01 · Typography" meta="DM SANS · JETBRAINS MONO">
+      <div style={{ display: 'grid', gridTemplateColumns: '120px 1fr', rowGap: 28, columnGap: 24 }}>
+
+        <Overline style={{ paddingTop: 10 }}>H1 · Display</Overline>
+        <div>
+          <h1 style={{
+            margin: 0,
+            fontSize: 56,
+            lineHeight: 1.02,
+            letterSpacing: '-0.028em',
+            fontWeight: 600,
+            color: 'var(--text)',
+          }}>
+            The growth operating<br />system for energy<span style={{ color: 'var(--green)' }}>.</span>
+          </h1>
+          <div className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 10 }}>
+            DM Sans · 600 · 56/57 · -0.028em
+          </div>
+        </div>
+
+        <Overline style={{ paddingTop: 6 }}>H2 · Section</Overline>
+        <div>
+          <h2 style={{
+            margin: 0, fontSize: 28, lineHeight: 1.15,
+            letterSpacing: '-0.015em', fontWeight: 600, color: 'var(--text)',
+          }}>
+            Every pipeline signal, one keystroke away.
+          </h2>
+          <div className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 8 }}>
+            DM Sans · 600 · 28/32 · -0.015em
+          </div>
+        </div>
+
+        <Overline style={{ paddingTop: 4 }}>Body</Overline>
+        <div>
+          <p style={{
+            margin: 0, fontSize: 15, lineHeight: 1.55, color: 'var(--text-sec)',
+            maxWidth: 620, textWrap: 'pretty',
+          }}>
+            Relay ingests FERC queue filings, ISO interconnection docket updates, LinkedIn hiring signals, and PUC rate-case testimony — resolving them to the developers, owners, financiers, and optimizers who move the market. Every record has a provenance trail.
+          </p>
+          <div className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 10 }}>
+            DM Sans · 400 · 15/24 · var(--text-sec)
+          </div>
+        </div>
+
+        <Overline style={{ paddingTop: 2 }}>Overline</Overline>
+        <div>
+          <div className="overline">Market Pulse · ERCOT West</div>
+          <div className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 6 }}>
+            DM Sans · 500 · 11px · 0.08em · uppercase
+          </div>
+        </div>
+
+        <Overline style={{ paddingTop: 6 }}>Data readout</Overline>
+        <div>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 20, flexWrap: 'wrap' }}>
+            <div>
+              <div className="overline" style={{ marginBottom: 6 }}>Co-located BESS capacity</div>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
+                <span className="mono" style={{ fontSize: 44, lineHeight: 1, fontWeight: 500, letterSpacing: '-0.02em' }}>4,812</span>
+                <span className="mono" style={{ fontSize: 16, color: 'var(--text-muted)' }}>MW</span>
+              </div>
+              <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
+                <IconArrowUp size={12} stroke="var(--green-dark)" />
+                <span className="mono" style={{ fontSize: 12, color: 'var(--green-dark)' }}>+312 MW</span>
+                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>vs last week</span>
+              </div>
+            </div>
+            <div style={{ width: 1, alignSelf: 'stretch', background: 'var(--border)' }} />
+            <div>
+              <div className="overline" style={{ marginBottom: 6 }}>Avg DA/RT spread</div>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
+                <span className="mono" style={{ fontSize: 44, lineHeight: 1, fontWeight: 500, letterSpacing: '-0.02em' }}>$28.40</span>
+                <span className="mono" style={{ fontSize: 16, color: 'var(--text-muted)' }}>/MWh</span>
+              </div>
+              <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
+                <IconArrowDown size={12} stroke="var(--red)" />
+                <span className="mono" style={{ fontSize: 12, color: 'var(--red)' }}>-$2.10</span>
+                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>7-day</span>
+              </div>
+            </div>
+          </div>
+          <div className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 14 }}>
+            JetBrains Mono · 500 · 44px · tabular-nums · units @ 16px var(--text-muted)
+          </div>
+        </div>
+
+      </div>
+    </Card>
+  );
+}
+
+/* ============================================================
+   3. COLOR PALETTE
+   ============================================================ */
+function ColorPalette() {
+  const groups = [
+    { label: 'Surfaces', items: [
+      { name: 'Background',      hex: '#FFFFFF', cssVar: '--bg',       kind: 'light' },
+      { name: 'Soft panel',      hex: '#FAFBFC', cssVar: '--bg-soft',  kind: 'light' },
+      { name: 'Light border',    hex: '#E8EAF0', cssVar: '--border',   kind: 'light' },
+      { name: 'Medium border',   hex: '#D0D4DC', cssVar: '--border-med',kind: 'light' },
+    ]},
+    { label: 'Text', items: [
+      { name: 'Primary',   hex: '#0A0A0F', cssVar: '--text',       kind: 'dark' },
+      { name: 'Secondary', hex: '#5F6472', cssVar: '--text-sec',   kind: 'dark' },
+      { name: 'Muted',     hex: '#8A90A0', cssVar: '--text-muted', kind: 'mid' },
+    ]},
+    { label: 'Brand · Green', items: [
+      { name: 'Green',      hex: '#1FAB62', cssVar: '--green',      kind: 'dark' },
+      { name: 'Dark green', hex: '#168449', cssVar: '--green-dark', kind: 'dark' },
+      { name: 'Soft bg',    hex: '#E8F8EF', cssVar: '--green-soft', kind: 'light' },
+    ]},
+    { label: 'Signal', items: [
+      { name: 'Red · negative', hex: '#D94E4E', cssVar: '--red',   kind: 'dark' },
+      { name: 'Amber · warn',   hex: '#E8A23B', cssVar: '--amber', kind: 'dark' },
+    ]},
+  ];
+
+  return (
+    <Card title="02 · Color" meta="LIGHT · BORDERS-NOT-SHADOWS">
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+        {groups.map(g => (
+          <div key={g.label}>
+            <div className="overline" style={{ marginBottom: 10, color: 'var(--text-sec)' }}>{g.label}</div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12 }}>
+              {g.items.map(sw => (
+                <div key={sw.hex} style={{
+                  border: '1px solid var(--border)',
+                  borderRadius: 'var(--radius-card)',
+                  overflow: 'hidden',
+                  background: 'var(--bg)',
+                }}>
+                  <div style={{
+                    height: 72, background: sw.hex,
+                    borderBottom: sw.kind === 'light' ? '1px solid var(--border)' : 'none',
+                    display: 'flex', alignItems: 'flex-end', padding: 10,
+                  }}>
+                    <span className="mono" style={{
+                      fontSize: 10,
+                      color: sw.kind === 'light' ? 'var(--text-muted)' : 'rgba(255,255,255,0.75)',
+                    }}>
+                      {sw.cssVar}
+                    </span>
+                  </div>
+                  <div style={{ padding: '10px 12px' }}>
+                    <div style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--text)' }}>{sw.name}</div>
+                    <div className="mono" style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{sw.hex}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+/* ============================================================
+   4. COMPONENTS
+   ============================================================ */
+
+/* --- Source chip --- */
+const SourceChip = ({ domain, href = '#' }) => (
+  <a href={href} target="_blank" rel="noreferrer" style={{
+    display: 'inline-flex', alignItems: 'center', gap: 6,
+    padding: '4px 9px 4px 10px',
+    border: '1px solid var(--border-med)',
+    borderRadius: 'var(--radius-pill)',
+    background: 'var(--bg)',
+    fontSize: 12.5,
+    fontWeight: 500,
+    color: 'var(--text)',
+    textDecoration: 'none',
+    lineHeight: 1.5,
+    fontFamily: 'JetBrains Mono, ui-monospace, monospace',
+  }}>
+    <span style={{
+      width: 5, height: 5, borderRadius: '50%',
+      background: 'var(--green)', flexShrink: 0,
+    }} />
+    {domain}
+    <IconExternalLink size={11} stroke="var(--text-muted)" />
+  </a>
+);
+
+/* --- Data state dot --- */
+const StateDot = ({ state = 'live' }) => {
+  const cfg = {
+    live:   { color: 'var(--green)',      label: 'Live',   pulse: true  },
+    cached: { color: 'var(--amber)',      label: 'Cached', pulse: false },
+    seed:   { color: 'var(--text-muted)', label: 'Seed',   pulse: false },
+  }[state];
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+      <span style={{
+        width: 8, height: 8, borderRadius: '50%',
+        background: cfg.color,
+        animation: cfg.pulse ? 'pulse-dot 1.8s infinite' : 'none',
+      }} />
+      <span className="overline" style={{ color: 'var(--text-sec)' }}>{cfg.label}</span>
+    </span>
+  );
+};
+
+/* --- Archetype badge --- */
+const ArchetypeBadge = ({ kind }) => {
+  const cfg = {
+    developer: { bg: '#E8F8EF', fg: '#168449', label: 'Developer' },
+    owner:     { bg: '#F3EEFB'.replace(/.+/, '#EEF1F6'), fg: '#3A4155', label: 'Owner' }, // neutral, not purple
+    financier: { bg: '#FDF4E6', fg: '#8A5A14', label: 'Financier' },
+    optimizer: { bg: '#FBEBEB', fg: '#8B2E2E', label: 'Optimizer' },
+  }[kind];
+  return (
+    <span style={{
+      display: 'inline-flex', alignItems: 'center',
+      padding: '3px 9px',
+      borderRadius: 'var(--radius-pill)',
+      background: cfg.bg,
+      color: cfg.fg,
+      fontSize: 12,
+      fontWeight: 600,
+      letterSpacing: '-0.005em',
+      border: `1px solid ${cfg.fg}14`,
+    }}>
+      {cfg.label}
+    </span>
+  );
+};
+
+/* --- Score badge (0-100, colored by value) --- */
+const ScoreBadge = ({ value = 85 }) => {
+  const t = Math.max(0, Math.min(100, value)) / 100;
+  // Ramp through muted-amber-green with shared chroma
+  let bg, fg, border;
+  if (t >= 0.75)      { bg = '#E8F8EF'; fg = '#168449'; border = '#BFE9CF'; }
+  else if (t >= 0.5)  { bg = '#FDF4E6'; fg = '#8A5A14'; border = '#F1D9A6'; }
+  else                { bg = '#FBEBEB'; fg = '#8B2E2E'; border = '#EBC4C4'; }
+
+  return (
+    <span style={{
+      display: 'inline-flex', alignItems: 'baseline', gap: 2,
+      padding: '3px 10px 3px 10px',
+      borderRadius: 'var(--radius-pill)',
+      background: bg,
+      color: fg,
+      border: `1px solid ${border}`,
+      fontFamily: 'JetBrains Mono, ui-monospace, monospace',
+      fontVariantNumeric: 'tabular-nums',
+      fontSize: 13,
+      fontWeight: 600,
+      letterSpacing: '-0.01em',
+    }}>
+      {value}
+      <span style={{ fontSize: 10, fontWeight: 500, opacity: 0.65 }}>/100</span>
+    </span>
+  );
+};
+
+/* --- Type badge (overline-style tag) --- */
+const TypeBadge = ({ label }) => (
+  <span style={{
+    display: 'inline-flex',
+    padding: '3px 7px',
+    border: '1px solid var(--border)',
+    background: 'var(--bg-soft)',
+    color: 'var(--text-sec)',
+    borderRadius: 3,
+    fontSize: 10,
+    fontWeight: 600,
+    letterSpacing: '0.08em',
+    textTransform: 'uppercase',
+  }}>
+    {label}
+  </span>
+);
+
+/* --- Status pill --- */
+const StatusPill = ({ status = 'Operational' }) => {
+  const cfg = {
+    Operational:  { dot: 'var(--green)',      fg: 'var(--green-dark)' },
+    Construction: { dot: 'var(--amber)',      fg: '#8A5A14' },
+    Queue:        { dot: 'var(--text-muted)', fg: 'var(--text-sec)' },
+    Planned:      { dot: 'var(--border-med)', fg: 'var(--text-muted)' },
+  }[status];
+  return (
+    <span style={{
+      display: 'inline-flex', alignItems: 'center', gap: 6,
+      padding: '3px 9px 3px 8px',
+      borderRadius: 'var(--radius-pill)',
+      border: '1px solid var(--border)',
+      background: 'var(--bg)',
+      fontSize: 12,
+      fontWeight: 500,
+      color: cfg.fg,
+    }}>
+      <span style={{ width: 6, height: 6, borderRadius: '50%', background: cfg.dot }} />
+      {status}
+    </span>
+  );
+};
+
+function ComponentGrid() {
+  const comps = [
+    {
+      n: '01', title: 'Source chip', sub: 'Outlined pill with domain + external link',
+      render: () => (
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <SourceChip domain="ferc.gov" />
+          <SourceChip domain="ercot.com" />
+          <SourceChip domain="caiso.com" />
+          <SourceChip domain="linkedin.com" />
+        </div>
+      ),
+    },
+    {
+      n: '02', title: 'Data-state dot', sub: 'Live · cached · seed',
+      render: () => (
+        <div style={{ display: 'flex', gap: 22, flexWrap: 'wrap' }}>
+          <StateDot state="live" />
+          <StateDot state="cached" />
+          <StateDot state="seed" />
+        </div>
+      ),
+    },
+    {
+      n: '03', title: 'Archetype badge', sub: 'Four persona pills with soft-bg color coding',
+      render: () => (
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          <ArchetypeBadge kind="developer" />
+          <ArchetypeBadge kind="owner" />
+          <ArchetypeBadge kind="financier" />
+          <ArchetypeBadge kind="optimizer" />
+        </div>
+      ),
+    },
+    {
+      n: '04', title: 'Score badge', sub: 'Mono numeral · color ramps with value',
+      render: () => (
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          <ScoreBadge value={92} />
+          <ScoreBadge value={85} />
+          <ScoreBadge value={67} />
+          <ScoreBadge value={41} />
+        </div>
+      ),
+    },
+    {
+      n: '05', title: 'Type badge', sub: 'Overline-style categorical tag',
+      render: () => (
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          <TypeBadge label="Queue" />
+          <TypeBadge label="Regulatory" />
+          <TypeBadge label="Financing" />
+          <TypeBadge label="Hiring" />
+          <TypeBadge label="M&A" />
+        </div>
+      ),
+    },
+    {
+      n: '06', title: 'Status pill', sub: 'Asset lifecycle — dot + label',
+      render: () => (
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          <StatusPill status="Operational" />
+          <StatusPill status="Construction" />
+          <StatusPill status="Queue" />
+          <StatusPill status="Planned" />
+        </div>
+      ),
+    },
+  ];
+
+  return (
+    <Card title="03 · Components" meta="SIX PRIMITIVES · REALISTIC SIZE">
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(2, 1fr)',
+        gap: 1,
+        background: 'var(--border)',
+        border: '1px solid var(--border)',
+        borderRadius: 'var(--radius-card)',
+        overflow: 'hidden',
+      }}>
+        {comps.map(c => (
+          <div key={c.n} style={{ background: 'var(--bg)', padding: '24px 26px' }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 4 }}>
+              <span className="mono" style={{ fontSize: 11, color: 'var(--text-muted)' }}>{c.n}</span>
+              <h4 style={{ margin: 0, fontSize: 14, fontWeight: 600, letterSpacing: '-0.005em' }}>{c.title}</h4>
+            </div>
+            <div style={{ fontSize: 12.5, color: 'var(--text-sec)', marginBottom: 18, maxWidth: 360 }}>{c.sub}</div>
+            <div style={{
+              padding: '20px 18px',
+              background: 'var(--bg-soft)',
+              border: '1px solid var(--border)',
+              borderRadius: 'var(--radius-card)',
+              minHeight: 72,
+              display: 'flex', alignItems: 'center',
+            }}>
+              {c.render()}
+            </div>
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+/* ============================================================
+   4b. APPLIED EXAMPLE — Account row using the primitives
+   ============================================================ */
+function AppliedRow() {
+  const rows = [
+    { name: 'Gemini Solar + Storage', archetype: 'developer', score: 92, mw: 690,  iso: 'CAISO', status: 'Construction', type: 'Queue',      src: 'ferc.gov' },
+    { name: 'Elevate Renewables',     archetype: 'owner',     score: 85, mw: 1240, iso: 'ERCOT', status: 'Operational',  type: 'M&A',        src: 'sec.gov' },
+    { name: 'Generate Capital',       archetype: 'financier', score: 78, mw: 420,  iso: 'NYISO', status: 'Planned',      type: 'Financing',  src: 'linkedin.com' },
+    { name: 'Tierra Climate',         archetype: 'optimizer', score: 64, mw: 210,  iso: 'ERCOT', status: 'Queue',        type: 'Regulatory', src: 'puc.texas.gov' },
+  ];
+
+  return (
+    <Card title="04 · Applied · Account Radar" meta="4 · OF · 1,284 · TRACKED">
+      <div style={{
+        border: '1px solid var(--border)',
+        borderRadius: 'var(--radius-card)',
+        overflow: 'hidden',
+      }}>
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: '1.8fr 1fr 0.9fr 1fr 1.1fr 1fr 1fr',
+          padding: '10px 16px',
+          background: 'var(--bg-soft)',
+          borderBottom: '1px solid var(--border)',
+          gap: 12,
+        }}>
+          {['Account', 'Archetype', 'Score', 'ISO / Capacity', 'Status', 'Signal', 'Source'].map(h => (
+            <div key={h} className="overline" style={{ color: 'var(--text-muted)' }}>{h}</div>
+          ))}
+        </div>
+        {rows.map((r, i) => (
+          <div key={r.name} style={{
+            display: 'grid',
+            gridTemplateColumns: '1.8fr 1fr 0.9fr 1fr 1.1fr 1fr 1fr',
+            padding: '14px 16px',
+            borderBottom: i < rows.length - 1 ? '1px solid var(--border)' : 'none',
+            gap: 12,
+            alignItems: 'center',
+            fontSize: 13.5,
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span style={{
+                width: 22, height: 22, borderRadius: 4,
+                border: '1px solid var(--border-med)', background: 'var(--bg-soft)',
+                display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                fontSize: 10, fontWeight: 600, color: 'var(--text-sec)',
+                fontFamily: 'JetBrains Mono, monospace',
+              }}>{r.name.split(' ').map(w => w[0]).slice(0,2).join('')}</span>
+              <span style={{ fontWeight: 500 }}>{r.name}</span>
+            </div>
+            <div><ArchetypeBadge kind={r.archetype} /></div>
+            <div><ScoreBadge value={r.score} /></div>
+            <div className="mono" style={{ fontSize: 12.5, color: 'var(--text-sec)' }}>
+              {r.iso} · <span style={{ color: 'var(--text)' }}>{r.mw.toLocaleString()}</span>
+              <span style={{ color: 'var(--text-muted)' }}> MW</span>
+            </div>
+            <div><StatusPill status={r.status} /></div>
+            <div><TypeBadge label={r.type} /></div>
+            <div><SourceChip domain={r.src} /></div>
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+/* ============================================================
+   ROOT
+   ============================================================ */
+function App() {
+  return (
+    <div style={{ background: 'var(--bg)', minHeight: '100vh' }}>
+      <TopNav />
+
+      <main style={{ maxWidth: 1280, margin: '0 auto', padding: '40px 32px 80px' }}>
+
+        {/* Page header */}
+        <header style={{
+          display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between',
+          gap: 32, paddingBottom: 36, borderBottom: '1px solid var(--border)',
+          marginBottom: 40, flexWrap: 'wrap',
+        }}>
+          <div style={{ maxWidth: 760 }}>
+            <Overline style={{ marginBottom: 14 }}>Relay · Design System · v0.4.1 · Internal</Overline>
+            <h1 style={{
+              margin: 0, fontSize: 48, lineHeight: 1.03,
+              letterSpacing: '-0.028em', fontWeight: 600, textWrap: 'balance',
+            }}>
+              An editorial surface for<br />energy-market intelligence<span style={{ color: 'var(--green)' }}>.</span>
+            </h1>
+            <p style={{
+              marginTop: 18, fontSize: 15.5, lineHeight: 1.55, color: 'var(--text-sec)',
+              maxWidth: 620, textWrap: 'pretty',
+            }}>
+              Relay is the growth associate's operating system for AI-native energy analytics — built on the conviction that institutional-grade research deserves an interface with the same density, restraint, and provenance as the data it reports on.
+            </p>
+          </div>
+
+          <div style={{
+            display: 'grid', gridTemplateColumns: 'repeat(3, auto)', gap: 28,
+            paddingBottom: 4,
+          }}>
+            {[
+              { k: 'Accounts', v: '1,284' },
+              { k: 'Sources',  v: '37' },
+              { k: 'Tokens',   v: '18' },
+            ].map(s => (
+              <div key={s.k}>
+                <Overline style={{ marginBottom: 6 }}>{s.k}</Overline>
+                <div className="mono" style={{ fontSize: 24, fontWeight: 500, letterSpacing: '-0.01em' }}>{s.v}</div>
+              </div>
+            ))}
+          </div>
+        </header>
+
+        {/* Sections */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 40 }}>
+          <TypographySpecimen />
+          <ColorPalette />
+          <ComponentGrid />
+          <AppliedRow />
+        </div>
+
+        {/* Footer */}
+        <footer style={{
+          marginTop: 48, paddingTop: 24, borderTop: '1px solid var(--border)',
+          display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+          fontSize: 12, color: 'var(--text-muted)', flexWrap: 'wrap', gap: 16,
+        }}>
+          <div className="mono">relay.design-system · v0.4.1 · last compiled 2026-04-21</div>
+          <div style={{ display: 'flex', gap: 18 }}>
+            <span>Maintainer: Growth Platform</span>
+            <span>·</span>
+            <span>Tokens synced from Figma</span>
+          </div>
+        </footer>
+
+      </main>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

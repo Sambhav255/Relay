@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Relay — Account Radar</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --bg:         #FFFFFF;
+    --bg-soft:    #FAFBFC;
+    --text:       #0A0A0F;
+    --text-sec:   #5F6472;
+    --text-muted: #8A90A0;
+    --border:     #E8EAF0;
+    --border-med: #D0D4DC;
+    --green:      #1FAB62;
+    --green-dark: #168449;
+    --green-soft: #E8F8EF;
+    --red:        #D94E4E;
+    --amber:      #E8A23B;
+    --amber-soft: #FDF4E6;
+    --amber-dark: #8A5A14;
+
+    --radius-card: 6px;
+    --radius-pill: 4px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    height: 100%;
+  }
+  #root { height: 100%; }
+  .mono {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-feature-settings: 'tnum' 1, 'calt' 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .overline {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+  @keyframes pulse-dot {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(31, 171, 98, 0.5); }
+    50%      { box-shadow: 0 0 0 6px rgba(31, 171, 98, 0); }
+  }
+  @keyframes spin {
+    from { transform: rotate(0deg); } to { transform: rotate(360deg); }
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes dash {
+    to { stroke-dashoffset: -16; }
+  }
+  @keyframes sparklePulse {
+    0%, 100% { opacity: 0.6; }
+    50%      { opacity: 1; }
+  }
+  .source-chip:hover { border-color: var(--green) !important; }
+  .source-chip:hover .src-dot { background: var(--green-dark) !important; }
+  ::selection { background: var(--green-soft); color: var(--green-dark); }
+  a { color: inherit; }
+
+  /* Scrollbar for side panels */
+  .scroll::-webkit-scrollbar { width: 10px; }
+  .scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 5px; border: 2px solid transparent; background-clip: content-box; }
+  .scroll::-webkit-scrollbar-thumb:hover { background: var(--border-med); background-clip: content-box; border: 2px solid transparent; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+/* ---------- Icons ---------- */
+const Icon = ({ size = 14, stroke = 'currentColor', strokeWidth = 1.5, fill = 'none', style, children }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke={stroke} strokeWidth={strokeWidth}
+       strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, display: 'block', ...style }}>
+    {children}
+  </svg>
+);
+const IconExternalLink = (p) => (<Icon {...p}><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></Icon>);
+const IconRefresh = (p) => (<Icon {...p}><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16" /><path d="M3 21v-5h5" /></Icon>);
+const IconSearch = (p) => (<Icon {...p}><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></Icon>);
+const IconCopy = (p) => (<Icon {...p}><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></Icon>);
+const IconSparkles = (p) => (<Icon {...p}><path d="m12 3-1.9 5.1L5 10l5.1 1.9L12 17l1.9-5.1L19 10l-5.1-1.9L12 3Z" /><path d="M5 3v4" /><path d="M19 17v4" /><path d="M3 5h4" /><path d="M17 19h4" /></Icon>);
+const IconCheck = (p) => (<Icon {...p}><path d="M20 6 9 17l-5-5" /></Icon>);
+
+const RelayMark = ({ size = 20 }) => (
+  <svg width={size} height={size} viewBox="0 0 20 20" fill="none" style={{ flexShrink: 0, display: 'block' }}>
+    <rect width="20" height="20" rx="3" fill="#1FAB62" />
+    <rect x="11" y="4" width="5" height="2" fill="#FFFFFF" />
+    <rect x="11" y="4" width="2" height="5" fill="#FFFFFF" />
+  </svg>
+);
+
+/* ---------- Primitives ---------- */
+const Overline = ({ children, style }) => (
+  <div className="overline" style={style}>{children}</div>
+);
+
+const ARCHETYPE_CFG = {
+  developer: { bg: 'var(--green-soft)', fg: 'var(--green-dark)', border: '#BFE9CF', label: 'Developer' },
+  owner:     { bg: '#EEEBF6',           fg: '#4A3D7A',           border: '#D6CEE8', label: 'Owner' },
+  financier: { bg: 'var(--amber-soft)', fg: 'var(--amber-dark)', border: '#F1D9A6', label: 'Financier' },
+  optimizer: { bg: '#EEF0F4',           fg: 'var(--text-sec)',   border: 'var(--border-med)', label: 'Optimizer' },
+};
+
+const ArchetypeBadge = ({ kind, size = 'sm' }) => {
+  const c = ARCHETYPE_CFG[kind];
+  const pad = size === 'lg' ? '4px 10px' : '3px 8px';
+  const fs  = size === 'lg' ? 12 : 10.5;
+  const ls  = size === 'lg' ? '0.02em' : '0.06em';
+  return (
+    <span style={{
+      display: 'inline-flex', alignItems: 'center',
+      padding: pad,
+      borderRadius: 'var(--radius-pill)',
+      background: c.bg, color: c.fg,
+      fontSize: fs, fontWeight: 600,
+      letterSpacing: ls,
+      textTransform: size === 'lg' ? 'uppercase' : 'none',
+      border: `1px solid ${c.border}`,
+      whiteSpace: 'nowrap',
+    }}>{size === 'lg' ? c.label.toUpperCase() : c.label}</span>
+  );
+};
+
+const ScoreBadge = ({ value }) => {
+  let bg, fg, border;
+  if (value >= 75)      { bg = 'var(--green-soft)'; fg = 'var(--green-dark)'; border = '#BFE9CF'; }
+  else if (value >= 60) { bg = 'var(--amber-soft)'; fg = 'var(--amber-dark)'; border = '#F1D9A6'; }
+  else                  { bg = '#EEF0F4';           fg = 'var(--text-sec)';   border = 'var(--border-med)'; }
+  return (
+    <span style={{
+      display: 'inline-flex', alignItems: 'baseline', gap: 2,
+      padding: '2px 8px',
+      borderRadius: 'var(--radius-pill)',
+      background: bg, color: fg, border: `1px solid ${border}`,
+      fontFamily: 'JetBrains Mono, ui-monospace, monospace',
+      fontVariantNumeric: 'tabular-nums',
+      fontSize: 12, fontWeight: 600, letterSpacing: '-0.01em',
+    }}>
+      {value}
+      <span style={{ fontSize: 9, fontWeight: 500, opacity: 0.65 }}>/100</span>
+    </span>
+  );
+};
+
+const SourceChip = ({ domain, href = '#', label }) => (
+  <a href={href} target="_blank" rel="noreferrer" className="source-chip" style={{
+    display: 'inline-flex', alignItems: 'center', gap: 6,
+    padding: '4px 9px 4px 10px',
+    border: '1px solid var(--border-med)',
+    borderRadius: 'var(--radius-pill)',
+    background: 'var(--bg)',
+    fontSize: 12, fontWeight: 500,
+    color: 'var(--text)',
+    textDecoration: 'none',
+    lineHeight: 1.5,
+    fontFamily: 'JetBrains Mono, ui-monospace, monospace',
+    whiteSpace: 'nowrap',
+    transition: 'border-color .15s',
+  }}>
+    <span className="src-dot" style={{
+      width: 5, height: 5, borderRadius: '50%',
+      background: 'var(--green)', transition: 'background .15s',
+    }} />
+    {label || domain}
+    <IconExternalLink size={11} stroke="var(--text-muted)" />
+  </a>
+);
+
+const StateDot = ({ state = 'cached' }) => {
+  const cfg = {
+    live:   { color: 'var(--green)',      label: 'Live',   pulse: true  },
+    cached: { color: 'var(--amber)',      label: 'Cached', pulse: false },
+    seed:   { color: 'var(--text-muted)', label: 'Seed',   pulse: false },
+  }[state];
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+      <span style={{
+        width: 8, height: 8, borderRadius: '50%',
+        background: cfg.color,
+        animation: cfg.pulse ? 'pulse-dot 1.8s infinite' : 'none',
+      }} />
+      <span className="overline" style={{ color: 'var(--text-sec)' }}>{cfg.label}</span>
+    </span>
+  );
+};
+
+const StatusPill = ({ status = 'Queue' }) => {
+  const cfg = {
+    Operational:  { dot: 'var(--green)',      fg: 'var(--green-dark)' },
+    Construction: { dot: 'var(--amber)',      fg: 'var(--amber-dark)' },
+    Queue:        { dot: 'var(--text-muted)', fg: 'var(--text-sec)' },
+    Planned:      { dot: 'var(--border-med)', fg: 'var(--text-muted)' },
+  }[status];
+  return (
+    <span style={{
+      display: 'inline-flex', alignItems: 'center', gap: 6,
+      padding: '3px 9px 3px 8px',
+      borderRadius: 'var(--radius-pill)',
+      border: '1px solid var(--border)',
+      background: 'var(--bg)',
+      fontSize: 12, fontWeight: 500,
+      color: cfg.fg,
+    }}>
+      <span style={{ width: 6, height: 6, borderRadius: '50%', background: cfg.dot }} />
+      {status}
+    </span>
+  );
+};
+
+/* ---------- Top Nav ---------- */
+function TopNav({ lastRefreshText, dataState, onRefresh, refreshing }) {
+  const tabs = [
+    { t: 'Market Pulse',   href: 'Relay Market Pulse.html' },
+    { t: 'Account Radar',  href: null },
+    { t: 'Launch Playbook', href: null },
+  ];
+  const active = 'Account Radar';
+
+  return (
+    <nav style={{
+      background: 'rgba(255,255,255,0.92)',
+      backdropFilter: 'saturate(140%) blur(8px)',
+      borderBottom: '1px solid var(--border)',
+      flexShrink: 0,
+    }}>
+      <div style={{
+        padding: '14px 28px',
+        display: 'flex', alignItems: 'center', gap: 28,
+      }}>
+        <a href="Relay Design System.html" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: 'inherit' }}>
+          <RelayMark size={20} />
+          <span style={{ fontWeight: 600, fontSize: 15, letterSpacing: '-0.01em' }}>Relay</span>
+          <span className="mono" style={{
+            fontSize: 10, color: 'var(--text-muted)', padding: '2px 6px',
+            border: '1px solid var(--border)', borderRadius: 3, marginLeft: 4,
+          }}>v0.4.1</span>
+        </a>
+
+        <div style={{ display: 'flex', gap: 2, marginLeft: 8 }}>
+          {tabs.map(({ t, href }) => {
+            const on = active === t;
+            const Wrap = href ? 'a' : 'button';
+            return (
+              <Wrap key={t} href={href || undefined} style={{
+                background: 'transparent', border: 'none',
+                padding: '8px 14px',
+                fontFamily: 'inherit', fontSize: 13.5,
+                fontWeight: on ? 600 : 500,
+                color: on ? 'var(--text)' : 'var(--text-sec)',
+                cursor: 'pointer', position: 'relative',
+                letterSpacing: '-0.005em',
+                textDecoration: 'none',
+              }}>
+                {t}
+                {on && <span style={{
+                  position: 'absolute', left: 14, right: 14, bottom: -15, height: 2,
+                  background: 'var(--green)',
+                }} />}
+              </Wrap>
+            );
+          })}
+        </div>
+
+        <div style={{ flex: 1 }} />
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span style={{
+            width: 7, height: 7, borderRadius: '50%',
+            background: dataState === 'live' ? 'var(--green)' : 'var(--amber)',
+            animation: dataState === 'live' ? 'pulse-dot 2s infinite' : 'none',
+          }} />
+          <span className="mono" style={{ fontSize: 12, color: 'var(--text-sec)' }}>
+            Last refreshed: {lastRefreshText}
+          </span>
+        </div>
+
+        <button onClick={onRefresh} disabled={refreshing} style={{
+          display: 'flex', alignItems: 'center', gap: 6,
+          background: 'var(--text)', color: '#fff',
+          border: '1px solid var(--text)',
+          borderRadius: 'var(--radius-card)',
+          padding: '7px 12px',
+          fontFamily: 'inherit', fontSize: 13, fontWeight: 500,
+          cursor: refreshing ? 'default' : 'pointer',
+        }}>
+          <span style={{ display: 'inline-flex', animation: refreshing ? 'spin 0.9s linear infinite' : 'none' }}>
+            <IconRefresh size={13} />
+          </span>
+          Refresh
+        </button>
+      </div>
+    </nav>
+  );
+}
+
+/* ---------- Data ---------- */
+const ACCOUNTS = [
+  { id: 'kce',   name: 'Key Capture Energy',        archetype: 'developer', score: 85 },
+  { id: 'plus',  name: 'Plus Power',                archetype: 'developer', score: 81 },
+  { id: 'nine',  name: 'NineDot Energy',            archetype: 'developer', score: 78 },
+  { id: 'eol',   name: 'Eolian',                    archetype: 'developer', score: 76 },
+  { id: 'jup',   name: 'Jupiter Power',             archetype: 'developer', score: 74 },
+  { id: 'ne',    name: 'NextEra Energy Resources',  archetype: 'developer', score: 72 },
+  { id: 'conv',  name: 'Convergent Energy + Power', archetype: 'owner',     score: 69 },
+  { id: 'clw',   name: 'Clearway Energy',           archetype: 'developer', score: 67 },
+  { id: 'lsp',   name: 'LS Power',                  archetype: 'owner',     score: 64 },
+  { id: 'sav',   name: 'Savion',                    archetype: 'developer', score: 62 },
+];
+
+const KCE_DETAIL = {
+  id: 'kce',
+  name: 'Key Capture Energy',
+  archetype: 'developer',
+  score: 85,
+  description: 'Storage-only developer with a national footprint; strong NYISO presence.',
+  website: 'keycaptureenergy.com',
+  breakdown: [
+    { k: 'Market presence', v: 15, max: 25, help: 'Operational / queue / intent / none' },
+    { k: 'Portfolio size',  v: 20, max: 25, help: 'Log-scaled on total MW' },
+    { k: 'Recent activity', v: 25, max: 25, help: 'Signals in last 90 days' },
+    { k: 'Modo relevance',  v: 25, max: 25, help: 'ICP archetype alignment' },
+  ],
+  rationale: 'Pure-play BESS developer with an active NYISO queue position advancing toward Class Year 2025 completion. Portfolio size places them top quartile for storage-only developers. Fresh queue update in last 30 days. Exact ICP for ISC, benchmarks, and forecasting.',
+  evidence: [
+    { k: 'Market presence', claim: '200 MW project advancing in NYISO Zone F to Class Year 2025',      src: 'nyiso.com' },
+    { k: 'Recent activity', claim: 'Queue advancement signal dated 2026-04-10',                         src: 'nyiso.com' },
+    { k: 'Modo relevance',  claim: 'Storage-only developer matches strongest ICP for ISC + benchmarking', src: 'modoenergy.com' },
+  ],
+  assets: [
+    { project: 'Greenfield Capital BESS', mw: 200, dur: '4h', zone: 'Zone F — Capital', status: 'Queue' },
+  ],
+};
+
+const ANGLES = [
+  {
+    id: 'launch',
+    label: 'Launch announcement',
+    subject: 'NYISO forecast live — thought of Key Capture Energy',
+    body: `We just launched NYISO coverage on 7 April. First Q1 forecast has TB4 spreads at $50k/MW-year falling to $39k by 2030, then recovering to $55k by 2041 — a shallow U your Zone F — Capital assets sit directly inside.
+
+The part most developers haven't modelled: Capital zone RT TB4 hit $267/MW-day in March, up 34% YoY, while REAPs held flat. If your bid strategy uses day-ahead references, you're under-earning by design.
+
+Worth 15 minutes to walk you through the zone-by-zone numbers?`,
+    grounded: [
+      { label: 'NYISO Q1 2026 outlook',    domain: 'modoenergy.com' },
+      { label: 'NYISO March 2026 RCP',     domain: 'modoenergy.com' },
+    ],
+  },
+  {
+    id: 'signal',
+    label: 'Signal follow-up',
+    subject: 'Your Zone F queue update — a few numbers to pressure-test',
+    body: `Saw the 10 April update on your 200 MW / 800 MWh Zone F project clearing into Class Year 2025. Timing is interesting: the 2025/26 CAFs just lifted upstate accreditation from 67% to 79%, which materially changes the capacity-revenue side of the stack for a 2027 COD.
+
+We re-ran the zone-by-zone TB4 curves on the new CAFs — happy to share the view for Zone F specifically.
+
+Open to a 15-minute walkthrough next week?`,
+    grounded: [
+      { label: 'NYISO queue filing · 2026-04-10', domain: 'nyiso.com' },
+      { label: 'NYISO 2025/26 CAFs',              domain: 'nyiso.com' },
+    ],
+  },
+  {
+    id: 'research',
+    label: 'Research hook',
+    subject: 'Q1 NYISO report — one chart for your Zone F thesis',
+    body: `Our Q1 2026 NYISO outlook just went out. One chart that matters for a storage-only developer with Zone F exposure: Capital RT TB4 is $267/MW-day vs. REAP flat — a spread that compounds badly in any bid model anchored on day-ahead.
+
+I pulled the zone breakdown and the 2030 trough sensitivity into a short view tailored to a Zone F portfolio.
+
+Worth a look?`,
+    grounded: [
+      { label: 'NYISO Q1 2026 outlook',    domain: 'modoenergy.com' },
+      { label: 'Capital RT TB4 series',    domain: 'modoenergy.com' },
+    ],
+  },
+  {
+    id: 'peer',
+    label: 'Peer proof',
+    subject: 'How three NYISO peers are using the benchmarks',
+    body: `Three storage-only developers with NYISO exposure are now running the ME benchmarks into their bid optimisation — largely because the FCA authorisation means the index can sit under a revenue swap.
+
+Given where Key Capture sits on Zone F advancement and portfolio size, the same structure likely applies. Happy to share the case studies under NDA.
+
+15 minutes next week?`,
+    grounded: [
+      { label: 'FCA-authorised BESS index', domain: 'modoenergy.com' },
+      { label: 'Peer adoption memo',        domain: 'modoenergy.com' },
+    ],
+  },
+];
+
+/* ---------- Sidebar ---------- */
+function Sidebar({ selectedId, onSelect }) {
+  const [query, setQuery] = useState('');
+  const [sortBy, setSortBy] = useState('score');
+
+  let list = ACCOUNTS.filter(a => a.name.toLowerCase().includes(query.toLowerCase()));
+  if (sortBy === 'score') list = [...list].sort((a, b) => b.score - a.score);
+  else                    list = [...list].sort((a, b) => a.name.localeCompare(b.name));
+
+  return (
+    <aside style={{
+      width: 320, flexShrink: 0,
+      background: 'var(--bg-soft)',
+      borderRight: '1px solid var(--border)',
+      display: 'flex', flexDirection: 'column',
+      height: '100%',
+    }}>
+      <div style={{ padding: '22px 20px 16px' }}>
+        <h2 style={{
+          margin: '0 0 16px', fontSize: 22, fontWeight: 700,
+          letterSpacing: '-0.02em',
+        }}>Account Radar</h2>
+
+        {/* Search */}
+        <div style={{
+          display: 'flex', alignItems: 'center', gap: 8,
+          padding: '7px 10px',
+          border: '1px solid var(--border)',
+          borderRadius: 'var(--radius-card)',
+          background: 'var(--bg)',
+        }}>
+          <IconSearch size={13} stroke="var(--text-muted)" />
+          <input
+            value={query}
+            onChange={e => setQuery(e.target.value)}
+            placeholder="Search accounts..."
+            style={{
+              border: 'none', outline: 'none', background: 'transparent',
+              fontFamily: 'inherit', fontSize: 13,
+              color: 'var(--text)', width: '100%',
+            }}
+          />
+        </div>
+
+        {/* Sort toggles */}
+        <div style={{ display: 'flex', gap: 6, marginTop: 12 }}>
+          {[['score', 'Sort by score'], ['name', 'Sort by name']].map(([k, l]) => {
+            const on = sortBy === k;
+            return (
+              <button key={k} onClick={() => setSortBy(k)} style={{
+                background: 'transparent', border: 'none',
+                padding: '4px 0',
+                fontFamily: 'inherit',
+                fontSize: 11.5,
+                fontWeight: on ? 700 : 500,
+                color: on ? 'var(--text)' : 'var(--text-muted)',
+                cursor: 'pointer',
+                letterSpacing: '-0.005em',
+                borderBottom: on ? '1.5px solid var(--green)' : '1.5px solid transparent',
+                marginRight: 10,
+              }}>{l}</button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="scroll" style={{ flex: 1, overflowY: 'auto', borderTop: '1px solid var(--border)' }}>
+        {list.map(a => {
+          const sel = a.id === selectedId;
+          return (
+            <button key={a.id} onClick={() => onSelect(a.id)} style={{
+              width: '100%',
+              textAlign: 'left',
+              padding: '12px 20px 12px 18px',
+              background: sel ? 'var(--bg)' : 'transparent',
+              border: 'none',
+              borderLeft: sel ? '2px solid var(--green)' : '2px solid transparent',
+              borderBottom: '1px solid var(--border)',
+              cursor: 'pointer',
+              display: 'flex', alignItems: 'center', gap: 10,
+              fontFamily: 'inherit',
+            }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{
+                  fontSize: 13,
+                  fontWeight: sel ? 600 : 500,
+                  color: 'var(--text)',
+                  letterSpacing: '-0.005em',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  marginBottom: 5,
+                }}>{a.name}</div>
+                <ArchetypeBadge kind={a.archetype} />
+              </div>
+              <ScoreBadge value={a.score} />
+            </button>
+          );
+        })}
+      </div>
+
+      <div style={{ padding: '14px 20px', borderTop: '1px solid var(--border)', background: 'var(--bg-soft)' }}>
+        <Overline style={{ marginBottom: 6 }}>Custom lookup</Overline>
+        <input
+          placeholder="Or enter any company name..."
+          style={{
+            width: '100%',
+            padding: '7px 10px',
+            border: '1px solid var(--border)',
+            borderRadius: 'var(--radius-card)',
+            background: 'var(--bg)',
+            fontFamily: 'inherit', fontSize: 12.5,
+            color: 'var(--text)',
+            outline: 'none',
+          }}
+        />
+        <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6 }}>
+          Preset accounts have deeper data.
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+/* ---------- Score breakdown card ---------- */
+function ScoreBreakdown({ data }) {
+  const totalMax = data.breakdown.reduce((s, b) => s + b.max, 0);
+  const totalVal = data.breakdown.reduce((s, b) => s + b.v, 0);
+
+  const barColor = (v, max) => {
+    const ratio = v / max;
+    if (ratio >= 0.80) return 'var(--green)';
+    if (ratio >= 0.48) return 'var(--amber)';
+    return 'var(--border-med)';
+  };
+
+  return (
+    <section style={{
+      border: '1px solid var(--border)',
+      borderRadius: 'var(--radius-card)',
+      background: 'var(--bg)',
+      padding: 24,
+    }}>
+      <header style={{
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        marginBottom: 20,
+      }}>
+        <Overline>Fit score</Overline>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
+          <span className="mono" style={{ fontSize: 32, fontWeight: 500, letterSpacing: '-0.02em', lineHeight: 1 }}>{totalVal}</span>
+          <span className="mono" style={{ fontSize: 14, color: 'var(--text-muted)' }}>/{totalMax}</span>
+        </div>
+      </header>
+
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(4, 1fr)',
+        gap: 20,
+      }}>
+        {data.breakdown.map(b => (
+          <div key={b.k}>
+            <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)', marginBottom: 4, letterSpacing: '-0.005em' }}>{b.k}</div>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 3, marginBottom: 8 }}>
+              <span className="mono" style={{ fontSize: 16, fontWeight: 500 }}>{b.v}</span>
+              <span className="mono" style={{ fontSize: 11, color: 'var(--text-muted)' }}>/{b.max}</span>
+            </div>
+            <div style={{
+              height: 3,
+              background: 'var(--border)',
+              borderRadius: 2,
+              overflow: 'hidden',
+              marginBottom: 8,
+            }}>
+              <div style={{
+                width: `${(b.v / b.max) * 100}%`,
+                height: '100%',
+                background: barColor(b.v, b.max),
+                transition: 'width .4s ease',
+              }} />
+            </div>
+            <div style={{ fontSize: 11.5, color: 'var(--text-muted)', lineHeight: 1.4 }}>{b.help}</div>
+          </div>
+        ))}
+      </div>
+
+      <div style={{ height: 1, background: 'var(--border)', margin: '22px 0 18px' }} />
+
+      <p style={{
+        margin: 0, fontSize: 13, lineHeight: 1.6,
+        color: 'var(--text-sec)', textWrap: 'pretty',
+      }}>{data.rationale}</p>
+    </section>
+  );
+}
+
+/* ---------- Evidence list ---------- */
+function Evidence({ items }) {
+  return (
+    <section>
+      <header style={{
+        display: 'flex', alignItems: 'baseline', justifyContent: 'space-between',
+        marginBottom: 12,
+      }}>
+        <Overline>Evidence · {items.length}</Overline>
+        <span className="mono" style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+          All claims traceable
+        </span>
+      </header>
+
+      <div style={{
+        border: '1px solid var(--border)',
+        borderRadius: 'var(--radius-card)',
+        overflow: 'hidden',
+      }}>
+        {items.map((it, i) => (
+          <div key={it.k + i} style={{
+            display: 'grid',
+            gridTemplateColumns: '150px 1fr auto',
+            gap: 20,
+            padding: '12px 16px',
+            borderBottom: i < items.length - 1 ? '1px solid var(--border)' : 'none',
+            alignItems: 'center',
+          }}>
+            <div className="overline" style={{ color: 'var(--text-sec)' }}>{it.k}</div>
+            <div style={{ fontSize: 13, color: 'var(--text)', lineHeight: 1.5 }}>{it.claim}</div>
+            <SourceChip domain={it.src} />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Known assets ---------- */
+function KnownAssets({ assets }) {
+  return (
+    <section>
+      <header style={{ marginBottom: 12 }}>
+        <Overline>Known assets · {assets.length}</Overline>
+      </header>
+      <div style={{
+        border: '1px solid var(--border)',
+        borderRadius: 'var(--radius-card)',
+        overflow: 'hidden',
+      }}>
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: '2fr 80px 90px 1.2fr 110px',
+          gap: 20,
+          padding: '10px 16px',
+          background: 'var(--bg-soft)',
+          borderBottom: '1px solid var(--border)',
+        }}>
+          <div className="overline">Project</div>
+          <div className="overline" style={{ textAlign: 'right' }}>MW</div>
+          <div className="overline" style={{ textAlign: 'right' }}>Duration</div>
+          <div className="overline">Zone</div>
+          <div className="overline">Status</div>
+        </div>
+        {assets.map((a, i) => (
+          <div key={a.project} style={{
+            display: 'grid',
+            gridTemplateColumns: '2fr 80px 90px 1.2fr 110px',
+            gap: 20,
+            padding: '12px 16px',
+            borderBottom: i < assets.length - 1 ? '1px solid var(--border)' : 'none',
+            alignItems: 'center',
+            fontSize: 13.5,
+          }}>
+            <div style={{ fontWeight: 500 }}>{a.project}</div>
+            <div className="mono" style={{ textAlign: 'right', fontWeight: 500 }}>{a.mw}</div>
+            <div className="mono" style={{ textAlign: 'right', color: 'var(--text-sec)' }}>{a.dur}</div>
+            <div style={{ color: 'var(--text-sec)', fontSize: 13 }}>{a.zone}</div>
+            <div><StatusPill status={a.status} /></div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Draft Outreach ---------- */
+function DraftOutreach() {
+  const [angleId, setAngleId] = useState('launch');
+  const [drafting, setDrafting] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const angle = ANGLES.find(a => a.id === angleId);
+
+  const wordCount = angle.body.trim().split(/\s+/).length;
+
+  const selectAngle = (id) => {
+    if (id === angleId) return;
+    setDrafting(true);
+    setAngleId(id);
+    setTimeout(() => setDrafting(false), 1400);
+  };
+
+  const copy = () => {
+    const text = `Subject: ${angle.subject}\n\n${angle.body}`;
+    if (navigator.clipboard) navigator.clipboard.writeText(text);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+
+  const regenerate = () => {
+    setDrafting(true);
+    setTimeout(() => setDrafting(false), 1400);
+  };
+
+  return (
+    <section>
+      <header style={{
+        display: 'flex', alignItems: 'baseline', justifyContent: 'space-between',
+        marginBottom: 12,
+      }}>
+        <Overline>Draft outreach</Overline>
+        <span className="mono" style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+          Groq · llama-3.3-70b-versatile
+        </span>
+      </header>
+
+      {/* Angle pills */}
+      <div style={{ display: 'flex', gap: 6, marginBottom: 14, flexWrap: 'wrap' }}>
+        {ANGLES.map(a => {
+          const on = a.id === angleId;
+          return (
+            <button key={a.id} onClick={() => selectAngle(a.id)} disabled={drafting} style={{
+              background: on ? 'var(--green-soft)' : 'var(--bg)',
+              color: on ? 'var(--green-dark)' : 'var(--text-sec)',
+              border: `1px solid ${on ? '#BFE9CF' : 'var(--border)'}`,
+              borderRadius: 'var(--radius-pill)',
+              padding: '6px 12px',
+              fontFamily: 'inherit',
+              fontSize: 12.5,
+              fontWeight: on ? 600 : 500,
+              cursor: drafting ? 'default' : 'pointer',
+              letterSpacing: '-0.005em',
+              opacity: drafting && !on ? 0.5 : 1,
+            }}>{a.label}</button>
+          );
+        })}
+      </div>
+
+      {/* Draft card */}
+      <div style={{
+        border: drafting ? '1px dashed var(--border-med)' : '1px solid var(--border)',
+        borderRadius: 'var(--radius-card)',
+        background: 'var(--bg)',
+        overflow: 'hidden',
+        transition: 'border-color .2s',
+      }}>
+        {drafting ? (
+          <div style={{
+            padding: '60px 28px',
+            display: 'flex', flexDirection: 'column', alignItems: 'center',
+            gap: 14,
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--text-sec)' }}>
+              <span style={{ animation: 'sparklePulse 1.2s infinite', color: 'var(--green)' }}>
+                <IconSparkles size={16} />
+              </span>
+              <span style={{ fontSize: 13.5, fontWeight: 500 }}>Drafting via Groq · llama-3.3-70b-versatile...</span>
+            </div>
+            <div style={{ width: '60%', maxWidth: 300 }}>
+              <svg width="100%" height="4" style={{ display: 'block' }}>
+                <line x1="0" y1="2" x2="100%" y2="2" stroke="var(--border)" strokeWidth="2" />
+                <line x1="0" y1="2" x2="100%" y2="2" stroke="var(--green)" strokeWidth="2"
+                  strokeDasharray="8 8" style={{ animation: 'dash 1s linear infinite' }} />
+              </svg>
+            </div>
+          </div>
+        ) : (
+          <div key={angleId} style={{ animation: 'fadeInUp .22s ease-out' }}>
+            {/* Subject bar */}
+            <div style={{
+              padding: '12px 20px',
+              background: 'var(--bg-soft)',
+              borderBottom: '1px solid var(--border)',
+              display: 'flex', alignItems: 'baseline', gap: 14,
+            }}>
+              <Overline>Subject</Overline>
+              <div style={{ fontSize: 14, fontWeight: 600, letterSpacing: '-0.005em' }}>
+                {angle.subject}
+              </div>
+            </div>
+
+            {/* Body */}
+            <div style={{
+              padding: 24,
+              fontSize: 13.5,
+              lineHeight: 1.7,
+              color: 'var(--text)',
+              whiteSpace: 'pre-wrap',
+              textWrap: 'pretty',
+            }}>{angle.body}</div>
+
+            {/* Grounded-in bar */}
+            <div style={{
+              padding: '12px 20px',
+              background: 'var(--bg-soft)',
+              borderTop: '1px solid var(--border)',
+              display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap',
+            }}>
+              <Overline>Grounded in</Overline>
+              {angle.grounded.map(g => (
+                <SourceChip key={g.label} domain={g.domain} label={g.label} />
+              ))}
+            </div>
+
+            {/* Action row */}
+            <div style={{
+              padding: '12px 16px',
+              borderTop: '1px solid var(--border)',
+              display: 'flex', alignItems: 'center', gap: 8,
+            }}>
+              <button onClick={copy} style={{
+                display: 'inline-flex', alignItems: 'center', gap: 6,
+                background: copied ? 'var(--green-soft)' : 'var(--bg)',
+                color: copied ? 'var(--green-dark)' : 'var(--text)',
+                border: `1px solid ${copied ? '#BFE9CF' : 'var(--border)'}`,
+                borderRadius: 'var(--radius-card)',
+                padding: '6px 10px',
+                fontFamily: 'inherit', fontSize: 12.5, fontWeight: 500,
+                cursor: 'pointer',
+              }}>
+                {copied ? <IconCheck size={12} /> : <IconCopy size={12} />}
+                {copied ? 'Copied' : 'Copy'}
+              </button>
+              <button onClick={regenerate} style={{
+                display: 'inline-flex', alignItems: 'center', gap: 6,
+                background: 'var(--bg)', color: 'var(--text)',
+                border: '1px solid var(--border)',
+                borderRadius: 'var(--radius-card)',
+                padding: '6px 10px',
+                fontFamily: 'inherit', fontSize: 12.5, fontWeight: 500,
+                cursor: 'pointer',
+              }}>
+                <IconRefresh size={12} />
+                Regenerate
+              </button>
+              <span style={{ flex: 1 }} />
+              <span className="mono" style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
+                {wordCount} words
+              </span>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Detail Panel ---------- */
+function DetailPanel({ account, dataState, fadeKey }) {
+  // Only KCE has rich data; for others, show a lighter version keyed off ACCOUNTS
+  const data = account.id === 'kce' ? KCE_DETAIL : {
+    ...KCE_DETAIL,
+    id: account.id,
+    name: account.name,
+    archetype: account.archetype,
+    score: account.score,
+    description: `${ARCHETYPE_CFG[account.archetype].label} tracked by Relay. Preset intelligence available on request.`,
+    website: account.name.toLowerCase().replace(/[^a-z0-9]+/g, '') + '.com',
+    breakdown: KCE_DETAIL.breakdown.map((b, i) => ({
+      ...b,
+      v: Math.max(4, Math.round(b.max * (account.score / 100) + (i % 2 ? 1 : -1))),
+    })),
+  };
+
+  return (
+    <div key={fadeKey} className="scroll" style={{
+      flex: 1, overflowY: 'auto',
+      animation: 'fadeInUp .22s ease-out',
+    }}>
+      <div style={{ padding: '28px 36px 48px', maxWidth: 1060 }}>
+
+        {/* Header */}
+        <header style={{ marginBottom: 28 }}>
+          <div style={{
+            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+            gap: 16, marginBottom: 10,
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+              <h1 style={{
+                margin: 0, fontSize: 26, fontWeight: 700,
+                letterSpacing: '-0.02em',
+              }}>{data.name}</h1>
+              <ArchetypeBadge kind={data.archetype} size="lg" />
+            </div>
+            <StateDot state={dataState} />
+          </div>
+          <p style={{
+            margin: '0 0 10px', fontSize: 14, color: 'var(--text-sec)',
+            lineHeight: 1.55, maxWidth: 760,
+          }}>{data.description}</p>
+          <a href={`https://${data.website}`} target="_blank" rel="noreferrer" style={{
+            display: 'inline-flex', alignItems: 'center', gap: 5,
+            color: 'var(--green-dark)',
+            fontFamily: 'JetBrains Mono, monospace',
+            fontSize: 12.5, fontWeight: 500,
+            textDecoration: 'none',
+          }}>
+            {data.website}
+            <IconExternalLink size={11} />
+          </a>
+        </header>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+          <ScoreBreakdown data={data} />
+          {data.evidence && <Evidence items={data.evidence} />}
+          {data.assets && <KnownAssets assets={data.assets} />}
+          <DraftOutreach />
+        </div>
+
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Root ---------- */
+function App() {
+  const [selectedId, setSelectedId] = useState('kce');
+  const [dataState, setDataState] = useState('cached');
+  const [lastRefresh, setLastRefresh] = useState(4);
+  const [refreshing, setRefreshing] = useState(false);
+  const [fadeKey, setFadeKey] = useState(0);
+
+  const account = ACCOUNTS.find(a => a.id === selectedId);
+
+  const handleSelect = (id) => {
+    if (id === selectedId) return;
+    setSelectedId(id);
+    setFadeKey(k => k + 1);
+  };
+
+  useEffect(() => {
+    if (lastRefresh < 0) return;
+    const id = setInterval(() => setLastRefresh(n => n + 1), 60000);
+    return () => clearInterval(id);
+  }, [lastRefresh]);
+
+  const handleRefresh = () => {
+    if (refreshing) return;
+    setRefreshing(true);
+    setTimeout(() => {
+      setRefreshing(false);
+      setLastRefresh(-1);
+      setDataState('live');
+      setTimeout(() => setDataState('cached'), 3000);
+    }, 900);
+  };
+
+  const lastRefreshText = lastRefresh < 0 ? 'just now' : `${lastRefresh} min ago`;
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100vh' }}>
+      <TopNav
+        lastRefreshText={lastRefreshText}
+        dataState={dataState}
+        onRefresh={handleRefresh}
+        refreshing={refreshing}
+      />
+      <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
+        <Sidebar selectedId={selectedId} onSelect={handleSelect} />
+        <DetailPanel account={account} dataState={dataState} fadeKey={fadeKey} />
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

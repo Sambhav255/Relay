@@ -1,0 +1,24 @@
+{
+  "name": "@relay/web",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "latest",
+    "@relay/core": "workspace:*",
+    "@relay/data": "workspace:*",
+    "@relay/llm": "workspace:*",
+    "@relay/types": "workspace:*",
+    "@vercel/mcp-adapter": "latest",
+    "lucide-react": "latest",
+    "next": "^15",
+    "react": "^19",
+    "react-dom": "^19",
+    "tailwindcss": "^4"
+  }
+}
