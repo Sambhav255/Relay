@@ -14,7 +14,7 @@
     "@relay/data": "workspace:*",
     "@relay/llm": "workspace:*",
     "@relay/types": "workspace:*",
-    "@vercel/mcp-adapter": "latest",
+    "@vercel/mcp-adapter": "npm:mcp-handler@^1.1.0",
     "lucide-react": "latest",
     "next": "^15",
     "react": "^19",
