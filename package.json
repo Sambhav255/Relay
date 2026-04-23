@@ -5,12 +5,14 @@
   "scripts": {
     "dev": "pnpm -r --parallel --if-present dev",
     "typecheck": "pnpm -r --if-present typecheck",
-    "build": "pnpm -r --if-present build"
+    "build": "pnpm -r --if-present build",
+    "test": "corepack pnpm --filter @relay/types build && corepack pnpm --filter @relay/data build && corepack pnpm --filter @relay/llm build && corepack pnpm --filter @relay/core build && tsx --test packages/**/*.test.ts apps/web/lib/**/*.test.ts"
   },
   "devDependencies": {
-    "typescript": "latest",
     "@types/node": "latest",
     "@types/react": "latest",
-    "@types/react-dom": "latest"
+    "@types/react-dom": "latest",
+    "tsx": "^4.21.0",
+    "typescript": "latest"
   }
 }
