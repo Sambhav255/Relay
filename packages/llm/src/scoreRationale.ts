@@ -16,7 +16,9 @@ type ScoreRationaleInput = {
  * Generates a 3-5 sentence explanation for deterministic score components.
  * The model is constrained to explain numbers without modifying them.
  */
-export async function generateScoreRationale(input: ScoreRationaleInput): Promise<string> {
+export async function generateScoreRationale(
+  input: ScoreRationaleInput,
+): Promise<string> {
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) {
     return `${input.accountName} scores ${input.overall}/100 in ${input.market}. Market presence is ${input.components.marketPresence}/25, portfolio size is ${input.components.portfolioSize}/25, recent activity is ${input.components.recentActivity}/25, and Modo relevance is ${input.components.modoRelevance}/25. This reflects current public signals and known assets.`;

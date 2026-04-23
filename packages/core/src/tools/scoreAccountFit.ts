@@ -1,4 +1,9 @@
-import { getCached, loadSeedAccounts, loadSeedSignals, setCached } from "@relay/data";
+import {
+  getCached,
+  loadSeedAccounts,
+  loadSeedSignals,
+  setCached,
+} from "@relay/data";
 import { generateScoreRationale } from "@relay/llm";
 import {
   FitScoreSchema,
@@ -15,7 +20,9 @@ function normalizeSlug(value: string): string {
 
 function daysAgo(isoDate: string): number {
   const when = new Date(isoDate);
-  return Number.isNaN(when.getTime()) ? Number.POSITIVE_INFINITY : (Date.now() - when.getTime()) / (1000 * 60 * 60 * 24);
+  return Number.isNaN(when.getTime())
+    ? Number.POSITIVE_INFINITY
+    : (Date.now() - when.getTime()) / (1000 * 60 * 60 * 24);
 }
 
 function pickAccountByName(
@@ -23,7 +30,9 @@ function pickAccountByName(
   accountName: string,
 ): (typeof accounts)[number] | null {
   const target = normalizeSlug(accountName);
-  const exact = accounts.find((account) => normalizeSlug(account.name) === target);
+  const exact = accounts.find(
+    (account) => normalizeSlug(account.name) === target,
+  );
   if (exact) {
     return exact;
   }
@@ -40,7 +49,11 @@ function countMatchingSignals(
   signals: Awaited<ReturnType<typeof loadSeedSignals>>,
 ): Awaited<ReturnType<typeof loadSeedSignals>> {
   const target = normalizeSlug(accountName);
-  return signals.filter((signal) => signal.entities.some((entity) => normalizeSlug(entity.name).includes(target)));
+  return signals.filter((signal) =>
+    signal.entities.some((entity) =>
+      normalizeSlug(entity.name).includes(target),
+    ),
+  );
 }
 
 function inferArchetype(
@@ -50,7 +63,12 @@ function inferArchetype(
   if (preferred !== "auto") {
     return preferred;
   }
-  if (accountArchetype === "developer" || accountArchetype === "financier" || accountArchetype === "optimizer" || accountArchetype === "owner") {
+  if (
+    accountArchetype === "developer" ||
+    accountArchetype === "financier" ||
+    accountArchetype === "optimizer" ||
+    accountArchetype === "owner"
+  ) {
     return accountArchetype;
   }
   return "developer";
@@ -60,7 +78,11 @@ function inferArchetype(
  * `marketPresence` rewards concrete market participation:
  * 25 for operational assets, 15 for queue/construction status, 8 for public intent only, 0 for no evidence.
  */
-function scoreMarketPresence(knownAssets: NonNullable<Awaited<ReturnType<typeof loadSeedAccounts>>[number]["knownAssets"]>): number {
+function scoreMarketPresence(
+  knownAssets: NonNullable<
+    Awaited<ReturnType<typeof loadSeedAccounts>>[number]["knownAssets"]
+  >,
+): number {
   const statuses = new Set(knownAssets.map((asset) => asset.status));
   if (statuses.has("operational")) {
     return 25;
@@ -103,18 +125,32 @@ function scoreRecentActivity(signalDaysAgo: number[]): number {
  * developers: pre-financing/queue activity fits best (25), owners: operational benchmarking fit,
  * financiers: storage-focused finance signals, optimizers: dispatch/revenue stack workflow fit.
  */
-function scoreModoRelevance(archetype: "developer" | "financier" | "optimizer" | "owner", accountText: string): number {
+function scoreModoRelevance(
+  archetype: "developer" | "financier" | "optimizer" | "owner",
+  accountText: string,
+): number {
   const text = accountText.toLowerCase();
   const hasStorageSignal = /(storage|bess|battery)/.test(text);
-  const hasFinanceSignal = /(financ|debt|fund|invest|tax equity|series [a-z])/i.test(text);
+  const hasFinanceSignal =
+    /(financ|debt|fund|invest|tax equity|series [a-z])/i.test(text);
   const hasOpsSignal = /(operational|fleet|owner|asset|benchmark)/.test(text);
-  const hasOptimizerSignal = /(optimizer|trading|dispatch|arbitrage|revenue stack)/.test(text);
+  const hasOptimizerSignal =
+    /(optimizer|trading|dispatch|arbitrage|revenue stack)/.test(text);
 
   switch (archetype) {
     case "developer":
-      return hasStorageSignal && (hasFinanceSignal || /queue|planned|construction/.test(text)) ? 25 : hasStorageSignal ? 18 : 12;
+      return hasStorageSignal &&
+        (hasFinanceSignal || /queue|planned|construction/.test(text))
+        ? 25
+        : hasStorageSignal
+          ? 18
+          : 12;
     case "financier":
-      return hasFinanceSignal && hasStorageSignal ? 25 : hasFinanceSignal ? 18 : 10;
+      return hasFinanceSignal && hasStorageSignal
+        ? 25
+        : hasFinanceSignal
+          ? 18
+          : 10;
     case "optimizer":
       return hasOptimizerSignal ? 25 : hasStorageSignal ? 16 : 10;
     case "owner":
@@ -127,11 +163,15 @@ function scoreModoRelevance(archetype: "developer" | "financier" | "optimizer" |
 /**
  * Computes deterministic account fit components and then generates a rationale.
  */
-export async function scoreAccountFit(input: ScoreAccountFitInput): Promise<ScoreAccountFitOutput> {
+export async function scoreAccountFit(
+  input: ScoreAccountFitInput,
+): Promise<ScoreAccountFitOutput> {
   const startedAt = Date.now();
   const parsedInput = ScoreAccountFitInputSchema.safeParse(input);
   if (!parsedInput.success) {
-    throw new Error(`Invalid score_account_fit input: ${parsedInput.error.issues[0]?.message ?? "Unknown error"}`);
+    throw new Error(
+      `Invalid score_account_fit input: ${parsedInput.error.issues[0]?.message ?? "Unknown error"}`,
+    );
   }
 
   const { accountName, market, archetype } = parsedInput.data;
@@ -174,7 +214,10 @@ export async function scoreAccountFit(input: ScoreAccountFitInput): Promise<Scor
 
   const knownAssets = account.knownAssets ?? [];
   const totalMw = knownAssets.reduce((sum, asset) => sum + asset.capacityMW, 0);
-  const signals = countMatchingSignals(account.name, await loadSeedSignals(market));
+  const signals = countMatchingSignals(
+    account.name,
+    await loadSeedSignals(market),
+  );
   const signalAges = signals.map((signal) => daysAgo(signal.occurredAt));
   const resolvedArchetype = inferArchetype(archetype, account.archetype);
 
@@ -184,10 +227,18 @@ export async function scoreAccountFit(input: ScoreAccountFitInput): Promise<Scor
     recentActivity: scoreRecentActivity(signalAges),
     modoRelevance: scoreModoRelevance(
       resolvedArchetype,
-      [account.description, account.notes ?? "", ...knownAssets.map((asset) => asset.status)].join(" "),
+      [
+        account.description,
+        account.notes ?? "",
+        ...knownAssets.map((asset) => asset.status),
+      ].join(" "),
     ),
   };
-  const overall = components.marketPresence + components.portfolioSize + components.recentActivity + components.modoRelevance;
+  const overall =
+    components.marketPresence +
+    components.portfolioSize +
+    components.recentActivity +
+    components.modoRelevance;
 
   const evidence = [
     {

@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { loadSeedAccounts, loadSeedContent, loadSeedScores, loadSeedSignals } from "./seed.js";
+import {
+  loadSeedAccounts,
+  loadSeedContent,
+  loadSeedScores,
+  loadSeedSignals,
+} from "./seed.js";
 
 test("seed loader returns typed NYISO signals and accounts", async () => {
   const signals = await loadSeedSignals("NYISO");

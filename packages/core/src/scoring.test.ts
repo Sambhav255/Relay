@@ -22,13 +22,27 @@ test("score_account_fit matches deterministic formulas for Key Capture Energy", 
   const knownAssets = account.knownAssets ?? [];
   const totalMw = knownAssets.reduce((sum, asset) => sum + asset.capacityMW, 0);
   const signals = (await loadSeedSignals("NYISO")).filter((signal) =>
-    signal.entities.some((entity) => entity.name.toLowerCase().includes("key capture energy")),
+    signal.entities.some((entity) =>
+      entity.name.toLowerCase().includes("key capture energy"),
+    ),
   );
   const signalAges = signals.map((signal) => daysAgo(signal.occurredAt));
-  const recentActivity = signalAges.filter((age) => age <= 90).length >= 3 ? 25 : signalAges.filter((age) => age <= 90).length >= 1 ? 15 : signalAges.some((age) => age <= 180) ? 5 : 0;
-  const marketPresence = knownAssets.some((asset) => asset.status === "operational")
+  const recentActivity =
+    signalAges.filter((age) => age <= 90).length >= 3
+      ? 25
+      : signalAges.filter((age) => age <= 90).length >= 1
+        ? 15
+        : signalAges.some((age) => age <= 180)
+          ? 5
+          : 0;
+  const marketPresence = knownAssets.some(
+    (asset) => asset.status === "operational",
+  )
     ? 25
-    : knownAssets.some((asset) => asset.status === "queue" || asset.status === "construction")
+    : knownAssets.some(
+          (asset) =>
+            asset.status === "queue" || asset.status === "construction",
+        )
       ? 15
       : knownAssets.some((asset) => asset.status === "planned")
         ? 8

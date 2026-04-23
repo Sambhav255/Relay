@@ -1,7 +1,11 @@
 import Groq from "groq-sdk";
 import type { Article, Iso, MarketSignal } from "@relay/types";
 
-export type DraftOutreachAngle = "launch_announcement" | "signal_follow_up" | "research_hook" | "peer_proof";
+export type DraftOutreachAngle =
+  | "launch_announcement"
+  | "signal_follow_up"
+  | "research_hook"
+  | "peer_proof";
 
 export interface GenerateOutreachInput {
   accountName: string;
@@ -38,7 +42,9 @@ const BANNED_WORDS = [
 
 function collectBannedWords(text: string): string[] {
   const lower = text.toLowerCase();
-  return BANNED_WORDS.filter((word) => new RegExp(`\\b${word.replace("-", "\\-")}\\b`, "i").test(lower));
+  return BANNED_WORDS.filter((word) =>
+    new RegExp(`\\b${word.replace("-", "\\-")}\\b`, "i").test(lower),
+  );
 }
 
 function countParagraphs(body: string): number {
@@ -64,7 +70,10 @@ function sourceHosts(input: GenerateOutreachInput): string[] {
     .filter(Boolean);
 }
 
-function hasCitationInBody(body: string, input: GenerateOutreachInput): boolean {
+function hasCitationInBody(
+  body: string,
+  input: GenerateOutreachInput,
+): boolean {
   if (/https?:\/\//i.test(body)) {
     return true;
   }
@@ -72,12 +81,21 @@ function hasCitationInBody(body: string, input: GenerateOutreachInput): boolean 
   return sourceHosts(input).some((host) => lower.includes(host));
 }
 
-function buildSystemPrompt(input: GenerateOutreachInput, reinforce: string): string {
+function buildSystemPrompt(
+  input: GenerateOutreachInput,
+  reinforce: string,
+): string {
   const signalLines = input.context.signals
-    .map((signal) => `- [${signal.id}] ${signal.headline} (${signal.occurredAt}) · ${signal.sourceUrl}`)
+    .map(
+      (signal) =>
+        `- [${signal.id}] ${signal.headline} (${signal.occurredAt}) · ${signal.sourceUrl}`,
+    )
     .join("\n");
   const contentLines = input.context.content
-    .map((article) => `- [${article.id}] ${article.title} (${article.publishedAt}) · ${article.url}`)
+    .map(
+      (article) =>
+        `- [${article.id}] ${article.title} (${article.publishedAt}) · ${article.url}`,
+    )
     .join("\n");
 
   return `You write outbound emails in Modo Energy's voice.
@@ -115,7 +133,10 @@ function getClient(): Groq {
   return new Groq({ apiKey });
 }
 
-async function requestDraft(input: GenerateOutreachInput, reinforce: string): Promise<GenerateOutreachOutput> {
+async function requestDraft(
+  input: GenerateOutreachInput,
+  reinforce: string,
+): Promise<GenerateOutreachOutput> {
   const client = getClient();
   const response = await client.chat.completions.create({
     model: "llama-3.3-70b-versatile",
@@ -154,10 +175,16 @@ Recipient role: ${input.recipientRole ?? "unknown"}`,
       : (() => {
           const start = trimmed.indexOf("{");
           const end = trimmed.lastIndexOf("}");
-          return start >= 0 && end > start ? trimmed.slice(start, end + 1) : trimmed;
+          return start >= 0 && end > start
+            ? trimmed.slice(start, end + 1)
+            : trimmed;
         })();
   try {
-    parsed = JSON.parse(candidate) as { subject?: string; body?: string; callToAction?: string };
+    parsed = JSON.parse(candidate) as {
+      subject?: string;
+      body?: string;
+      callToAction?: string;
+    };
   } catch (error) {
     const cleaned = raw.replace(/```json|```/gi, "").trim();
     return {
@@ -172,9 +199,11 @@ Recipient role: ${input.recipientRole ?? "unknown"}`,
   const subject = parsed.subject?.trim() ?? "";
   const body = parsed.body?.trim() ?? "";
   const callToAction = parsed.callToAction?.trim() ?? "";
-  const normalizedSubject = subject || `${input.accountName}: NYISO benchmark note`;
+  const normalizedSubject =
+    subject || `${input.accountName}: NYISO benchmark note`;
   const normalizedBody = body || JSON.stringify(parsed);
-  const normalizedCta = callToAction || "Would a short compare be useful this week?";
+  const normalizedCta =
+    callToAction || "Would a short compare be useful this week?";
 
   return {
     subject: normalizedSubject,
@@ -185,11 +214,17 @@ Recipient role: ${input.recipientRole ?? "unknown"}`,
   };
 }
 
-function buildFallbackDraft(input: GenerateOutreachInput): GenerateOutreachOutput {
+function buildFallbackDraft(
+  input: GenerateOutreachInput,
+): GenerateOutreachOutput {
   const signal = input.context.signals[0];
   const article = input.context.content[0];
-  const signalHost = signal ? new URL(signal.sourceUrl).hostname.replace(/^www\./, "") : "nyiso.com";
-  const articleHost = article ? new URL(article.url).hostname.replace(/^www\./, "") : "modoenergy.com";
+  const signalHost = signal
+    ? new URL(signal.sourceUrl).hostname.replace(/^www\./, "")
+    : "nyiso.com";
+  const articleHost = article
+    ? new URL(article.url).hostname.replace(/^www\./, "")
+    : "modoenergy.com";
   const signalFact = signal
     ? `${signal.headline} (${signal.occurredAt})`
     : `Recent NYISO queue and financing activity this week`;
@@ -210,9 +245,14 @@ If useful, I can send a one-page benchmark snapshot and get your feedback on whe
   };
 }
 
-function validateDraft(input: GenerateOutreachInput, draft: GenerateOutreachOutput): { valid: boolean; warnings: string[] } {
+function validateDraft(
+  input: GenerateOutreachInput,
+  draft: GenerateOutreachOutput,
+): { valid: boolean; warnings: string[] } {
   const warnings: string[] = [];
-  const banned = collectBannedWords(`${draft.subject} ${draft.body} ${draft.callToAction}`);
+  const banned = collectBannedWords(
+    `${draft.subject} ${draft.body} ${draft.callToAction}`,
+  );
   if (banned.length > 0) {
     warnings.push(...banned.map((word) => `Banned word detected: ${word}`));
   }
@@ -225,13 +265,19 @@ function validateDraft(input: GenerateOutreachInput, draft: GenerateOutreachOutp
     warnings.push(`Draft is too short: ${draft.wordCount} words.`);
   }
   if (paragraphCount === 1 && (draft.wordCount < 60 || draft.wordCount > 120)) {
-    warnings.push(`Single-paragraph draft must stay between 60-120 words (found ${draft.wordCount}).`);
+    warnings.push(
+      `Single-paragraph draft must stay between 60-120 words (found ${draft.wordCount}).`,
+    );
   }
   if (input.length === "short" && draft.wordCount > 160) {
-    warnings.push(`Short draft exceeded 160-word ceiling (${draft.wordCount}).`);
+    warnings.push(
+      `Short draft exceeded 160-word ceiling (${draft.wordCount}).`,
+    );
   }
   if (input.length === "medium" && draft.wordCount > 220) {
-    warnings.push(`Medium draft exceeded 220-word ceiling (${draft.wordCount}).`);
+    warnings.push(
+      `Medium draft exceeded 220-word ceiling (${draft.wordCount}).`,
+    );
   }
   if (!hasCitationInBody(draft.body, input)) {
     warnings.push("Draft body must include at least one citation reference.");
@@ -243,7 +289,9 @@ function validateDraft(input: GenerateOutreachInput, draft: GenerateOutreachOutp
 /**
  * Generates an outreach draft in Modo voice and validates banned-word constraints.
  */
-export async function generateOutreach(input: GenerateOutreachInput): Promise<GenerateOutreachOutput> {
+export async function generateOutreach(
+  input: GenerateOutreachInput,
+): Promise<GenerateOutreachOutput> {
   const first = await requestDraft(input, "");
   const firstValidation = validateDraft(input, first);
   if (firstValidation.valid) {
